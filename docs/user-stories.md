@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-19 concluídas; US-20 implementada no renderizador, com interação por terminal pendente da US-21; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-21 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -298,7 +298,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero ver todos os blocos e a mudança do passo atual, para entender seleção de buracos, liberação e compactação.
 
-**Pré-requisitos:** US-19. **Estado:** implementada e testada no renderizador; integração ao terminal interativo na US-21. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-19. **Estado:** concluída. Renderizador e terminal interativo verificados em `docs/verification.md`.
 
 **Passos:** 1. Desenhar mapa proporcional com escala, cores/IDs e lista navegável. 2. Mostrar comando, passo e métricas. 3. Destacar eventos do resultado estruturado.
 
@@ -312,7 +312,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero abrir um roteiro e controlar sua reprodução automática, para acompanhar operações no ritmo escolhido.
 
-**Pré-requisitos:** US-19 e US-20. **Estado:** planejada.
+**Pré-requisitos:** US-19 e US-20. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Ligar avanço, volta, reinício, reproduzir, pausar, abrir arquivo e sair. 2. Validar intervalo decimal positivo. 3. Garantir um único agendamento e cancelamento seguro.
 

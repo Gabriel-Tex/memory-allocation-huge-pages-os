@@ -177,6 +177,8 @@ prepara nova região, reconstrói somente bytes ativos pelo padrão de ID e
 deslocamento e publica o estado depois de concluída a preparação. Um erro de
 operação fica no histórico como passo sem transição. Troca de roteiro só
 substitui comandos e histórico após validação integral.
+O espaço para o estado posterior é reservado antes de executar o comando;
+falha de alocação nessa preparação não avança o histórico nem a sessão.
 
 ## US-20 — Tela visual
 
@@ -187,3 +189,17 @@ rolável mantém todos os IDs, endereços e tamanhos acessíveis quando um bloco
 estreito no mapa. Os resultados estruturados fornecem buraco escolhido,
 rastreio de busca, coalescência, movimentos e mensagens de erro. Um terminal
 menor que 40 por 16 recebe uma orientação em vez de desenho cortado.
+
+## US-21 — Controles da visualização
+
+O modo `visual` exige entrada e saída de terminal. Comandos de controle são
+digitados e confirmados com Enter; `o [ARQUIVO]` permite abrir um roteiro sem
+sair da interface e a forma sem caminho cancela a seleção. O intervalo é
+analisado como decimal positivo com vírgula ou ponto, independentemente do
+locale. Um único `poll` aguarda entrada ou o próximo prazo baseado em
+`CLOCK_MONOTONIC`. Pausar, navegar manualmente, reiniciar, trocar roteiro ou
+sair cancelam o prazo; o último passo encerra a reprodução. `SIGWINCH` provoca
+nova consulta do tamanho do terminal e redesenho.
+Na abertura de arquivo, o Player candidato é preparado e o arquivo é fechado
+antes de substituir o Player atual; erro de leitura, sintaxe ou fechamento
+conserva o roteiro e o passo anteriores.

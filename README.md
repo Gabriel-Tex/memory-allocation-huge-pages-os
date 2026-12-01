@@ -16,11 +16,10 @@ comando não encerram a sessão.
 linhas em branco são ignorados. O arquivo inteiro é validado antes do primeiro
 comando. Erros de operação incluem o número da linha e não impedem os passos
 seguintes. Arquivos devem estar em UTF-8.
-O núcleo de navegação visual já conserva resultados e restaura IDs, ponteiro e
-bytes ativos ao voltar. A interface de terminal será ligada nas próximas
-histórias.
-O renderizador visual já mostra mapa proporcional, escala, ponteiro,
-estatísticas e eventos; o controle pelo teclado será integrado na US-21.
+O modo `visual` requer terminal interativo. Ele mostra mapa proporcional,
+escala, ponteiro, estatísticas, blocos e mudanças de cada passo; voltar restaura
+IDs, ponteiro e bytes ativos. É possível iniciar com um arquivo ou abrir um
+roteiro na própria tela.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho
@@ -42,10 +41,17 @@ make test
 ./build/memory_sim --pages normal cli
 ./build/memory_sim run caminho/do/roteiro.cmd
 ./build/memory_sim --pages huge run caminho/do/roteiro.cmd
+./build/memory_sim visual caminho/do/roteiro.cmd
 make clean
 ```
 
+No terminal visual, digite `n` para avançar, `b` para voltar, `r` para reiniciar,
+`p 0,5` para reproduzir a cada meio segundo, `s` para pausar, `o caminho.cmd`
+para abrir outro roteiro, `j`/`k` para percorrer a lista e `q` para sair.
+Confirme cada controle com Enter. `o` sem caminho cancela a seleção.
+
 `CC`, `CPPFLAGS`, `CFLAGS`, `LDFLAGS` e `LDLIBS` podem ser ajustados na chamada
 do Make. O alvo `test` verifica a entrada mínima e exercita `init`, as quatro
-políticas de alocação, liberação e consultas por testes diretos em C, incluindo
-falhas de alocação simuladas.
+políticas de alocação, liberação, consultas, roteiros e visualização, incluindo
+falhas simuladas. O teste de controles em pseudoterminal usa Python 3 da
+biblioteca padrão, apenas para automatizar a entrada e saída do terminal.

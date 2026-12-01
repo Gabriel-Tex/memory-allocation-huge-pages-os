@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, o despacho, a CLI interativa e a execução de roteiros estão implementados; sucesso do HugeTLB ainda depende de pool externo. Visualização e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros e a visualização em terminal estão implementados; sucesso do HugeTLB ainda depende de pool externo. Inspeção das páginas e medição seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -61,11 +61,11 @@ A conferência do mapeamento identifica a região em `/proc/self/smaps` e verifi
 
 ## 5. Comandos e apresentação
 
-A interface de execução planejada é `memory_sim [--pages normal|huge] cli`, `memory_sim [--pages normal|huge] run ARQUIVO` e `memory_sim [--pages normal|huge] visual [ARQUIVO]`; o padrão é `normal`. `memory_sim bench [--repetitions N]` executa e imprime os dois modos, sem opção `--pages`. O parser aceita um comando por linha, linhas vazias e comentários iniciados por `#`; identifica número da linha e valida a sintaxe do roteiro inteiro antes da execução. Erros de execução são apresentados no passo correspondente e permitem continuar. `show` e `stats` são executados na CLI e ignorados na contagem de passos visuais, porque o mapa e as métricas permanecem visíveis.
+A interface implementada é `memory_sim [--pages normal|huge] cli`, `memory_sim [--pages normal|huge] run ARQUIVO` e `memory_sim [--pages normal|huge] visual [ARQUIVO]`; o padrão é `normal`. `memory_sim bench [--repetitions N]` permanece planejado. O parser aceita um comando por linha, linhas vazias e comentários iniciados por `#`; identifica número da linha e valida a sintaxe do roteiro inteiro antes da execução. Erros de execução são apresentados no passo correspondente e permitem continuar. `show` e `stats` são executados na CLI e ignorados na contagem de passos visuais, porque o mapa e as métricas permanecem visíveis.
 
 O terminal visual recebe um roteiro na inicialização ou por escolha de caminho na própria interface. Mostra passo atual e total, comando, mensagem, estatísticas, mapa proporcional da memória inteira, escala de endereços, ponteiro Next Fit e buracos examinados e escolhido. Destaca o bloco alocado ou liberado, os buracos unidos e cada bloco movido pelo `defrag`. Cada bloco ativo recebe cor derivada do ID e rótulo legível; buracos têm representação distinta. Uma lista rolável mantém ID, início e tamanho acessíveis quando o mapa for estreito. O terminal usa sequências ANSI e recursos POSIX de entrada/temporização, sem biblioteca gráfica. Se não houver terminal interativo, `visual` informa a limitação e a CLI continua disponível.
 
-Controles: avançar, voltar, reiniciar, reproduzir, pausar, escolher roteiro e sair. O intervalo automático aceita decimal com vírgula ou ponto, deve ser positivo e usa somente um temporizador. A reprodução para no fim; avanço ou volta manual, reinício, troca de roteiro e saída cancelam o agendamento. O passo zero, antes do primeiro `init`, não contém memória. Um erro de operação conta como passo e conserva o estado.
+Controles por linha terminada em Enter: `n` avança, `b` volta, `r` reinicia, `p INTERVALO` reproduz, `s` pausa, `o [ARQUIVO]` escolhe roteiro, `j`/`k` percorrem a lista e `q` sai. O intervalo automático aceita decimal com vírgula ou ponto, deve ser positivo e usa somente um temporizador. A reprodução para no fim; avanço ou volta manual, reinício, troca de roteiro e saída cancelam o agendamento. O passo zero, antes do primeiro `init`, não contém memória. Um erro de operação conta como passo e conserva o estado.
 
 ## 6. Estrutura prevista e função de cada arquivo
 
@@ -108,8 +108,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/presentation/text.c` | Produzir texto da CLI sem modificar o simulador; implementado. |
 | `src/presentation/cli.h` | Declarar sessão interativa e execução de roteiro; implementado. |
 | `src/presentation/cli.c` | Ler comandos, validar roteiro completo, apresentar resultados e erros com linha; implementado. |
-| `src/presentation/visual.h` | Declarar o renderizador visual; controle interativo planejado. |
-| `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e destaques; controles planejados. |
+| `src/presentation/visual.h` | Declarar renderizador e execução interativa; implementado. |
+| `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e destaques; controlar reprodução e entrada do usuário; implementado. |
 | `examples/primeiro-exemplo.cmd` | Reproduzir o exemplo oficial de 64 bytes. |
 | `examples/nextfit.cmd` | Reproduzir o exemplo oficial de 32 bytes e a volta circular. |
 | `examples/defrag.cmd` | Comparar custos e posições das três compactações. |

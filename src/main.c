@@ -1,4 +1,5 @@
 #include "presentation/cli.h"
+#include "presentation/visual.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -8,6 +9,7 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         puts("Uso: memory_sim [--pages normal|huge] cli");
         puts("     memory_sim [--pages normal|huge] run ARQUIVO");
+        puts("     memory_sim [--pages normal|huge] visual [ARQUIVO]");
         puts("     memory_sim --help");
         return 0;
     }
@@ -35,7 +37,12 @@ int main(int argc, char **argv)
     if (argc == argument + 2 && strcmp(argv[argument], "run") == 0) {
         return cli_run_script(argv[argument + 1], stdout, mode);
     }
+    if (argc >= argument + 1 && argc <= argument + 2 &&
+        strcmp(argv[argument], "visual") == 0) {
+        return visual_run(argc == argument + 2 ? argv[argument + 1] : NULL, mode);
+    }
     fputs("Uso: memory_sim [--pages normal|huge] cli\n"
-          "     memory_sim [--pages normal|huge] run ARQUIVO\n", stderr);
+          "     memory_sim [--pages normal|huge] run ARQUIVO\n"
+          "     memory_sim [--pages normal|huge] visual [ARQUIVO]\n", stderr);
     return 2;
 }

@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 static player_navigation_result player_answer(player_status status,
                                               model_status model, page_result page)
@@ -106,27 +107,35 @@ player_navigation_result player_advance(player *current)
     if (copied != MODEL_OK) {
         return player_answer(PLAYER_ERROR, copied, (page_result){.status = PAGE_OK});
     }
-    if (current->recorded_count == SIZE_MAX / sizeof(*current->records)) {
+    if (current->recorded_count >= SIZE_MAX / sizeof(*current->records) ||
+        current->current.state.block_count >= SIZE_MAX / sizeof(model_block)) {
+        model_dispose(&before);
+        return player_answer(PLAYER_ERROR, MODEL_RESOURCE_ERROR, (page_result){.status = PAGE_OK});
+    }
+    /* Cada comando pode acrescentar no máximo um bloco ao estado lógico. */
+    size_t after_capacity = current->current.state.block_count + 1;
+    model_block *after_blocks = malloc(after_capacity * sizeof(*after_blocks));
+    if (after_blocks == NULL) {
         model_dispose(&before);
         return player_answer(PLAYER_ERROR, MODEL_RESOURCE_ERROR, (page_result){.status = PAGE_OK});
     }
     player_step_record *larger = realloc(current->records,
                                          (current->recorded_count + 1) * sizeof(*larger));
     if (larger == NULL) {
+        free(after_blocks);
         model_dispose(&before);
         return player_answer(PLAYER_ERROR, MODEL_RESOURCE_ERROR, (page_result){.status = PAGE_OK});
     }
     current->records = larger;
     session_execution_result execution = session_execute(&current->current,
                                                          &current->script.items[current->step_index]);
-    model_state after = {0};
-    copied = model_copy(&after, &current->current.state);
-    if (copied != MODEL_OK) {
-        session_status restored = session_restore(&current->current, &before);
-        model_dispose(&before);
-        session_execution_result_dispose(&execution);
-        return player_answer(PLAYER_ERROR, restored.model_status == MODEL_OK ? copied : restored.model_status,
-                             restored.page);
+    model_state after = current->current.state;
+    if (model_is_initialized(&after)) {
+        memcpy(after_blocks, after.blocks, after.block_count * sizeof(*after_blocks));
+        after.blocks = after_blocks;
+    } else {
+        free(after_blocks);
+        after.blocks = NULL;
     }
     current->records[current->recorded_count++] = (player_step_record){
         .before = before, .after = after, .result = execution,

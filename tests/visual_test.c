@@ -27,6 +27,16 @@ static char *render(const player *current, size_t columns, size_t rows, size_t o
 
 int main(void)
 {
+    double interval = 0;
+    assert(visual_parse_interval("0,5", &interval) == 0 && interval == 0.5);
+    assert(visual_parse_interval("0.5", &interval) == 0 && interval == 0.5);
+    assert(visual_parse_interval(" 2 ", &interval) == 0 && interval == 2.0);
+    assert(visual_parse_interval("0", &interval) != 0);
+    assert(visual_parse_interval("-1", &interval) != 0);
+    assert(visual_parse_interval("abc", &interval) != 0);
+    assert(visual_parse_interval("0,0", &interval) != 0);
+    assert(visual_parse_interval("1e2", &interval) != 0);
+    assert(visual_parse_interval("1,2.3", &interval) != 0);
     player current;
     player_init(&current, PAGE_MODE_NORMAL);
     FILE *file = script_file("init 32\nalloc 8 next\nalloc 8 next\nfreeid 1\n"

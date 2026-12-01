@@ -219,6 +219,8 @@ byte ativo. Outro roteiro cobriu falha de alocação como passo, coalescência,
 `defrag end`, novo `init`, volta e integridade do ID 3 após movimentação. Erro
 sintático na troca de roteiro preservou o passo atual; roteiro vazio ficou em
 zero passos.
+`build/player_fault_test` injetou falha de reserva para o registro posterior e
+para a lista de histórico; nenhuma avançou o passo nem alterou a sessão.
 
 ## US-20
 
@@ -229,3 +231,17 @@ buraco final após liberação, movimento de `defrag` e falha de alocação. Mé
 e lista de blocos apareceram no mesmo quadro; deslocar a lista permitiu ver
 bloco e buraco fora do início. Com 20 colunas por 10 linhas, exibiu mensagem
 de terminal pequeno.
+
+## US-21
+
+`python3 tests/visual_control_test.py` executou o binário em pseudoterminal e
+passou. Verificou recusa sem terminal, carregamento inicial, intervalo inválido,
+reprodução com `0,05`, parada no fim, volta, pausa, avanço manual que cancela a
+reprodução, reinício, cancelamento da escolha de arquivo, arquivo ausente e
+erro sintático preservando o passo, escolha de novo roteiro e saída. O
+redimensionamento para 20×10 exibiu a orientação de terminal pequeno; ao
+retornar a 80×24, o passo continuou visível. `visual_parse_interval` também
+aceitou `0,5` e `0.5` e rejeitou zero, negativo e escrita inválida.
+`make test` passou com a compilação padrão; a suíte com `-Werror`,
+AddressSanitizer e UndefinedBehaviorSanitizer também foi executada
+(`ASAN_OPTIONS=detect_leaks=0`).
