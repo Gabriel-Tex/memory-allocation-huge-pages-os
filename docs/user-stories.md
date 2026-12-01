@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-21 concluídas; US-09, US-10, US-14 e US-22 a US-25 implementadas, com verificação de sucesso em HugeTLB pendente. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-19 e US-21 concluídas nos critérios já verificados; US-20 está implementada, mas a legibilidade completa do mapa e dos quadros densos está pendente. US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-26 a US-28 foram planejadas nesta revisão. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -298,7 +298,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero ver todos os blocos e a mudança do passo atual, para entender seleção de buracos, liberação e compactação.
 
-**Pré-requisitos:** US-19. **Estado:** concluída. Renderizador e terminal interativo verificados em `docs/verification.md`.
+**Pré-requisitos:** US-19. **Estado:** implementada; exemplos básicos verificados, mas o aceite de legibilidade para blocos estreitos e quadros densos depende da US-26. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Desenhar mapa proporcional com escala, cores/IDs e lista navegável. 2. Mostrar comando, passo e métricas. 3. Destacar eventos do resultado estruturado.
 
@@ -382,6 +382,50 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 - Testes cobrem sucesso, falhas, limites, retorno de histórico, dados após compactação e indisponibilidade de HugeTLB; resultados executados constam de `docs/verification.md`.
 - README explica os dois modos, preparo externo de HugeTLB, carregamento de roteiro e teste; arquitetura e decisões descrevem a implementação real, e somente histórias verificadas são marcadas concluídas.
 
+## E8 — Fechamento da revisão de aderência
+
+### US-26 — Tornar todos os blocos e controles visíveis no terminal
+
+**Descrição:** Como usuário da simulação visual, quero localizar cada bloco e seus endereços mesmo quando ele é menor que uma coluna do mapa, e consultar os controles e as mudanças de passos extensos sem perder o contexto.
+
+**Pré-requisitos:** US-20 e US-21. **Estado:** planejada. A revisão em `docs/verification.md` reproduziu os dois defeitos.
+
+**Passos:** 1. Revisar a representação proporcional e a escala para indicar intervalos ocupados estreitos, sem representar um buraco como ocupado ou vice-versa. 2. Dar navegação ou paginação explícita aos detalhes de blocos e eventos. 3. Limitar o quadro à altura útil do terminal e testar redimensionamento.
+
+**Critérios de aceite:**
+
+- Um roteiro com `init 1000`, duas alocações de 1 B e `freeid 1` identifica o bloco ativo `id=2 @1 +1B` no mapa ou por marca de intervalo com endereço verificável; não exibe um mapa inteiramente livre.
+- Em terminal de 80×24, um `defrag` com pelo menos dez movimentos mantém passo, comando, estatísticas, indicação de eventos não visíveis e controles acessíveis; todos os movimentos podem ser consultados sem perder o estado atual.
+- O mapa, a lista e os destaques permanecem consistentes após avançar, voltar, reiniciar e redimensionar. Testes verificam o conteúdo e os limites reais do quadro, não apenas a presença de textos em uma saída maior que a tela.
+
+### US-27 — Estabilizar a verificação do terminal visual
+
+**Descrição:** Como estudante, quero que a suíte diferencie uma regressão real de uma corrida do teste em pseudoterminal, para confiar no aceite da visualização e da entrega limpa.
+
+**Pré-requisitos:** US-21 e US-26. **Estado:** planejada. `make test` falhou uma vez esperando o quadro de terminal pequeno e passou na repetição; a causa ainda não foi isolada.
+
+**Passos:** 1. Reproduzir e localizar a origem da falha de redimensionamento. 2. Sincronizar o teste com o quadro e o tamanho efetivos do terminal; corrigir a aplicação caso o defeito seja dela. 3. Executar a suíte repetidamente em cópia limpa.
+
+**Critérios de aceite:**
+
+- O teste de redimensionamento observa, no mesmo processo, o quadro de 20×10 e o retorno a 80×24, sem aceitar texto antigo como evidência de um novo quadro.
+- Várias execuções consecutivas de `make test` em cópia limpa passam sem falha intermitente; qualquer correção na aplicação preserva reprodução, histórico e integridade dos dados.
+- `docs/verification.md` registra a causa encontrada, o comando usado e os resultados, sem afirmar estabilidade a partir de uma única repetição.
+
+### US-28 — Validar e preparar a demonstração exigida pelo trabalho prático
+
+**Descrição:** Como equipe, queremos apresentar o teste normal e HugeTLB junto com o primeiro trabalho, com tempos reais, código disponível e uma explicação fiel do resultado observado.
+
+**Pré-requisitos:** US-09, US-10, US-14, US-22 a US-27 e disponibilidade externa de páginas HugeTLB. **Estado:** planejada; depende de ambiente de apresentação e do primeiro trabalho, que está fora deste repositório.
+
+**Passos:** 1. Preparar externamente um ambiente com pelo menos 106 páginas HugeTLB de 2 MiB livres para a carga atual. 2. Executar os roteiros e o benchmark em ambos os modos, registrando páginas observadas, integridade, tempos individuais e mediana. 3. Ensaiar a execução conjunta com o primeiro trabalho e manter o código acessível para explicação.
+
+**Critérios de aceite:**
+
+- O modo HugeTLB usa efetivamente páginas de 2 MiB; comandos, estados, IDs, ponteiro e dados ativos coincidem com o modo normal, incluindo compactação e volta.
+- A apresentação mostra os tempos reais dos dois modos sob a mesma carga e condições registradas. Só apresenta melhora se a medição a demonstrar; se não houver ganho, registra o resultado e investiga a carga ou o ambiente sem adulterar a comparação.
+- O roteiro de demonstração executa no ambiente da apresentação, o primeiro trabalho está disponível para a entrega conjunta e a equipe consegue explicar o mapeamento, o teste e os resultados com o código em mãos. Não se presume nota máxima apenas pela execução dos testes locais.
+
 ## Matriz de cobertura dos enunciados
 
 | Exigência | Histórias |
@@ -392,7 +436,8 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 | `defrag init/end/opt`, custo e conteúdo preservado | US-11–US-14 |
 | Sintaxe da CLI, roteiros e erros | US-15–US-18 |
 | Visualização, seleção de arquivo, avanço, volta, reprodução e reinício | US-19–US-21 |
+| Blocos estreitos, eventos extensos e confiabilidade da verificação visual | US-26, US-27 |
 | Versões normal e Huge Pages, teste e tempos impressos | US-08–US-10, US-22, US-23 |
-| Exemplos oficiais e entrega demonstrável | US-24, US-25 |
+| Exemplos oficiais, entrega e apresentação junto com o primeiro trabalho | US-24, US-25, US-28 |
 
-Esta matriz registra a cobertura dos requisitos. Os exemplos oficiais e a entrega em cópia limpa foram verificados; a conformidade final da comparação depende de uma execução com páginas HugeTLB disponíveis.
+Esta matriz registra a cobertura planejada dos requisitos. Os exemplos oficiais e uma entrega em cópia limpa foram verificados anteriormente; a revisão encontrou pendências visuais e uma falha intermitente da suíte. A conformidade final da comparação depende de uma execução com páginas HugeTLB disponíveis.

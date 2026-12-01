@@ -83,6 +83,11 @@ No terminal visual, digite `n` para avançar, `b` para voltar, `r` para reinicia
 para abrir outro roteiro, `j`/`k` para percorrer a lista e `q` para sair.
 Confirme cada controle com Enter. `o` sem caminho cancela a seleção.
 
+Na versão atual, blocos menores que a escala de uma coluna podem não aparecer
+na faixa gráfica; consulte a lista com `j`/`k`. Passos com muitos movimentos
+podem ultrapassar a altura do terminal. Essas limitações e a verificação da
+apresentação com HugeTLB estão acompanhadas em `docs/user-stories.md`.
+
 `CC`, `CPPFLAGS`, `CFLAGS`, `LDFLAGS` e `LDLIBS` podem ser ajustados na chamada
 do Make. O alvo `test` verifica a entrada mínima e exercita `init`, as quatro
 políticas de alocação, liberação, consultas, roteiros e visualização, incluindo

@@ -1,5 +1,39 @@
 # Verificação
 
+## Revisão de aderência — 01/12/2026
+
+O enunciado prático em `context/descfinal02.pdf` exige reescrita do simulador
+teórico com Huge Pages, teste e impressão dos tempos normal e HugeTLB; a
+apresentação deve ocorrer junto com o primeiro trabalho, mostrar o resultado
+e ter o código disponível. O enunciado teórico dentro de
+`context/simulador-de-alocacao-de-memoria.zip` define comandos, algoritmos,
+desempates, exemplos de 64 e 32 B, compactação, roteiro e visualização. A
+revisão confrontou essas fontes com código, testes, documentação e exemplos.
+
+`make test` falhou na primeira execução em `tests/visual_control_test.py`, ao
+esperar `Terminal pequeno` depois de `SIGWINCH`; a execução seguinte passou,
+assim como `python3 tests/visual_control_test.py` isolado. Isso demonstra
+instabilidade observada, sem identificar ainda se a causa está no teste, na
+aplicação ou no agendamento do ambiente (US-27).
+
+Um roteiro de quatro passos (`init 1000`, `alloc 1 first`, `alloc 1 first`,
+`freeid 1`) no terminal de 100×30 terminou com `id=2 @1 +1B` ativo e 1 B
+ocupado, mas a linha do mapa continha apenas pontos livres. Em outro roteiro,
+20 alocações de 1 B, liberação dos IDs pares menores que 20 e `defrag end`
+produziram dez movimentos; a partir do título do passo, o quadro emitido teve
+30 linhas num terminal de 80×24, com os controles após a linha 28. Essas
+reproduções motivam a US-26 e impedem considerar o aceite visual completo.
+
+`./build/memory_sim bench` executou três repetições normais de
+271.360.000 escritas em 212 MiB: 5,179644659 s, 4,539035998 s e
+4,890052268 s (mediana 4,890052268 s); `/proc/self/smaps` confirmou
+4 KiB e `nh`, e a integridade produziu FNV-1a `172339bc00c22325`.
+`HugePages_Total` e `HugePages_Free` estavam em zero, com páginas de 2 MiB.
+O programa informou HugeTLB indisponível, saiu com status 1 e não apresentou
+tempo HugeTLB nem ganho. As verificações de sucesso listadas nas US-09, US-10,
+US-14 e US-22 a US-25 seguem pendentes. A apresentação conjunta e a medição
+real estão explicitadas na US-28.
+
 ## US-25
 
 Em 01/12/2026, `git archive HEAD` gerou uma cópia limpa em `/tmp` do commit
