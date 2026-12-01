@@ -37,7 +37,7 @@ $(QUERY_TEST_BIN): tests/query_test.c src/core/model.c src/core/allocation.c src
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(PAGE_TEST_BIN): tests/page_region_test.c src/platform/page_region.c
+$(PAGE_TEST_BIN): tests/page_region_test.c src/platform/page_region.c src/presentation/text.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 

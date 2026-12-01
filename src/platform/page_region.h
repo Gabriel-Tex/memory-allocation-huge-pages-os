@@ -4,7 +4,8 @@
 #include <stddef.h>
 
 typedef enum {
-    PAGE_MODE_NORMAL
+    PAGE_MODE_NORMAL,
+    PAGE_MODE_HUGE
 } page_mode;
 
 typedef enum {

@@ -9,10 +9,14 @@
 static int fail_mapping;
 static int fail_advice;
 static int fail_unmap;
+static int last_flags;
+static size_t last_length;
 
 void *page_test_mmap(void *address, size_t length, int protection, int flags,
                      int descriptor, off_t offset)
 {
+    last_flags = flags;
+    last_length = length;
     if (fail_mapping) {
         errno = ENOMEM;
         return MAP_FAILED;
@@ -45,6 +49,11 @@ int main(void)
     page_result result = page_region_create(&region, 64, PAGE_MODE_NORMAL);
     assert(result.status == PAGE_MAPPING_ERROR && result.system_errno == ENOMEM);
     assert(region.data == NULL);
+    result = page_region_create(&region, 1, PAGE_MODE_HUGE);
+    assert(result.status == PAGE_MAPPING_ERROR && result.system_errno == ENOMEM);
+    assert(region.data == NULL && last_length == 2u * 1024u * 1024u);
+    assert((last_flags & MAP_HUGETLB) != 0);
+    assert((last_flags >> MAP_HUGE_SHIFT) == 21);
     fail_mapping = 0;
     fail_advice = 1;
     result = page_region_create(&region, 64, PAGE_MODE_NORMAL);

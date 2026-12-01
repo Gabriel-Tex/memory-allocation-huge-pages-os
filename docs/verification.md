@@ -79,3 +79,15 @@ teste injeta falhas de `mmap`, `madvise` e `munmap`, inclusive durante a limpeza
 e confirma diagnóstico sem acesso a `MAP_FAILED`. A suíte passou com `-Werror`,
 AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` pela limitação
 do ambiente sob `ptrace`). Não foi impresso rótulo de tamanho de página medido.
+
+## US-09
+
+Neste ambiente, `/proc/meminfo` informou `HugePages_Total: 0`,
+`HugePages_Free: 0` e `Hugepagesize: 2048 kB`. A tentativa real de mapear 1 B
+lógico no modo HugeTLB retornou `ENOMEM` e o diagnóstico de páginas reservadas
+insuficientes; a região permaneceu vazia. O teste com falha injetada confirmou
+`MAP_HUGETLB`, expoente 21, arredondamento para 2 MiB e ausência de fallback.
+A suíte passou com `-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer.
+Sucesso com pool, equivalência entre modos e confirmação por `smaps` ainda não
+foram observados neste ambiente; a história permanece pendente de verificação
+com páginas HugeTLB disponíveis.

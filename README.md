@@ -6,10 +6,13 @@ no núcleo em `src/core/`.
 O executável ainda oferece apenas `--help`; os comandos interativos pertencem
 às histórias de CLI posteriores.
 
-A região de dados normal está disponível em `src/platform/page_region.[ch]`.
-Ela usa `mmap`, solicita ausência de THP e limita leituras e escritas ao tamanho
-lógico. O mapeamento HugeTLB e sua integração à sessão serão adicionados nas
-histórias seguintes.
+As regiões de dados normal e HugeTLB estão disponíveis em
+`src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho
+lógico. A normal solicita ausência de THP; a HugeTLB exige páginas explícitas
+de 2 MiB e falha sem trocar de modo quando não há reserva. Consulte
+`HugePages_Total`, `HugePages_Free` e `Hugepagesize` em `/proc/meminfo` antes de
+testar o modo HugeTLB. A reserva do pool é uma preparação externa. A integração
+dessas regiões com as operações do simulador pertence à US-10.
 
 ```sh
 make

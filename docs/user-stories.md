@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08 concluídas; US-09 implementada, com sucesso HugeTLB pendente de verificação em ambiente com pool; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -138,7 +138,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero executar o mesmo simulador com HugeTLB explícito, para medir o efeito das páginas grandes.
 
-**Pré-requisitos:** US-08 para a interface comum de região. **Estado:** planejada.
+**Pré-requisitos:** US-08 para a interface comum de região. **Estado:** implementada; verificação de sucesso pendente por falta de páginas reservadas. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Mapear com `MAP_HUGETLB` e seleção de 2 MiB. 2. Tratar reserva, permissão e falta de suporte. 3. Materializar e liberar a região.
 

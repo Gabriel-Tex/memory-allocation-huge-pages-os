@@ -66,3 +66,12 @@ zeros. A API retorna status e `errno` em vez de publicar um ponteiro inválido.
 Se até a limpeza após uma falha de preparo falhar, o descritor mantém o
 mapeamento para uma nova tentativa de liberação. A confirmação do tamanho de
 página efetivo para o benchmark permanece na US-22.
+
+## US-09 — HugeTLB explícito
+
+O modo `PAGE_MODE_HUGE` usa `MAP_HUGETLB` com o expoente 21 em
+`MAP_HUGE_SHIFT`, exigindo páginas de 2 MiB. O tamanho mapeado é arredondado
+para esse valor; endereços lógicos continuam em bytes. O retorno de `mmap`
+é conferido antes de qualquer acesso. `ENOMEM`, falta de permissão e falta de
+suporte recebem diagnóstico específico; não existe alternativa automática com
+páginas normais. A observação do tipo de página efetivo será feita na US-22.

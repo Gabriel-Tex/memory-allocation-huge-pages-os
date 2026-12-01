@@ -1,6 +1,8 @@
 #include "platform/page_region.h"
+#include "presentation/text.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -44,10 +46,33 @@ static void test_invalid_sizes(void)
     assert(page_region_write(&region, 0, NULL, 0).status == PAGE_OUT_OF_RANGE);
 }
 
+static void test_hugetlb_mapping(void)
+{
+    page_region region = {0};
+    page_result result = page_region_create(&region, 1, PAGE_MODE_HUGE);
+    if (result.status == PAGE_OK) {
+        assert(region.mode == PAGE_MODE_HUGE && region.logical_size == 1);
+        assert(region.page_size == 2u * 1024u * 1024u);
+        assert(region.mapped_size == region.page_size);
+        unsigned char value = 1;
+        assert(page_region_read(&region, 0, &value, 1).status == PAGE_OK && value == 0);
+        assert(page_region_read(&region, 1, &value, 1).status == PAGE_OUT_OF_RANGE);
+        assert(page_region_destroy(&region).status == PAGE_OK);
+    } else {
+        assert(result.status == PAGE_MAPPING_ERROR);
+        assert(result.system_errno != 0 && region.data == NULL);
+        char message[160];
+        assert(text_page_message(result, PAGE_MODE_HUGE, message, sizeof(message)) > 0);
+        assert(strstr(message, "HugeTLB") != NULL);
+        printf("US-09: %s\n", message);
+    }
+}
+
 int main(void)
 {
     test_normal_mapping();
     test_invalid_sizes();
+    test_hugetlb_mapping();
     puts("US-08: região normal válida");
     return 0;
 }
