@@ -48,3 +48,11 @@ buraco quando nenhum satisfaz essa condição. Uma rotação da lista visita cad
 bloco no máximo uma vez e registra os buracos em ordem de exame até encontrar
 o primeiro suficiente. O buraco é usado desde seu início, mesmo se o ponteiro
 estiver dentro dele. Apenas sucesso atualiza o ponteiro.
+
+## US-07 — Consultas lógicas
+
+`query_show` devolve uma visão de leitura dos blocos, IDs e ponteiro, válida
+até a próxima transição. `query_stats` deriva ocupado, livre, quantidade de
+buracos, maior buraco e percentual do estado validado. As consultas não criam
+cópia nem alteram o estado; erro por memória não inicializada é estruturado.
+Os valores usam apenas o tamanho lógico, sem arredondamento de páginas.

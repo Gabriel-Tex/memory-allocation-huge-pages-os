@@ -57,3 +57,15 @@ da volta registra `@28` antes de `@0`. Os testes também conferem ponteiro dentr
 de um buraco, ponteiro no fim da memória, liberação sem movimento do ponteiro,
 erro de tamanho e falha por fragmentação sem alteração de estado. O teste de
 falhas de `malloc` cobre preparação do rastreio e do estado candidato.
+
+## US-07
+
+`make test` executa `build/query_test`. Sem `init`, as consultas retornam
+ausência de memória. Com 64 bytes vazios, informam 0 ocupados, 64 livres e um
+buraco; com 64 bytes ocupados, informam 100% de uso e nenhum buraco. No estado
+final do exemplo oficial Next Fit, confirmam 26 B ocupados, 6 B livres, dois
+buracos, maior buraco 4 B e uso 81,25%. Uma cópia do estado confirma que mapa
+e estatísticas não alteram blocos, ID seguinte ou ponteiro. O teste de 5001 B
+confirma que as métricas usam tamanho lógico. A suíte completa passou com
+`-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer; LeakSanitizer foi
+desabilitado neste ambiente sob `ptrace`.

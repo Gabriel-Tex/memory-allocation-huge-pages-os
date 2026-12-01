@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-06 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -108,7 +108,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero consultar uso e fragmentação, para interpretar o efeito de cada operação sem alterar a memória.
 
-**Pré-requisitos:** US-02–US-06. **Estado:** planejada.
+**Pré-requisitos:** US-02–US-06. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Expor estado somente para leitura. 2. Calcular métricas a partir dos blocos. 3. Testar memória vazia, cheia e fragmentada.
 

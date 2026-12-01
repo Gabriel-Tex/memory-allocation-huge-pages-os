@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init`, First/Best/Worst/Next Fit e liberação estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init`, First/Best/Worst/Next Fit, liberação e consultas lógicas estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -69,7 +69,7 @@ Controles: avançar, voltar, reiniciar, reproduzir, pausar, escolher roteiro e s
 
 ## 6. Estrutura prevista e função de cada arquivo
 
-Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, `src/core/model.[ch]`, `src/core/allocation.[ch]`, `src/core/release.[ch]`, `src/presentation/text.[ch]` e `tests/core_test.c`; os demais permanecem previstos. O teste adicional `tests/model_failure_test.c` injeta falhas de alocação somente no binário de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
+Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, `src/core/model.[ch]`, `src/core/allocation.[ch]`, `src/core/release.[ch]`, `src/core/query.[ch]`, `src/presentation/text.[ch]` e os testes de núcleo; os demais permanecem previstos. `tests/model_failure_test.c` injeta falhas de alocação somente no binário de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
 
 | Caminho | Função |
 | --- | --- |
@@ -86,6 +86,7 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/allocation.h` | Declarar a seleção de buracos e o rastreio de busca. |
 | `src/core/allocation.c` | First, Best, Worst e Next Fit implementados sem I/O. |
 | `src/core/release.[ch]` | Implementar liberação por ID ou início do bloco e coalescência; implementado. |
+| `src/core/query.[ch]` | Expor visão de leitura e estatísticas lógicas; implementado. |
 | `src/core/compaction.h` | Declarar cálculo de cortes, destinos, movimentos e custo. |
 | `src/core/compaction.c` | Implementar os layouts `init`, `end` e `opt` e o desempate. |
 | `src/core/simulator.h` | Expor o tipo opaco do simulador, opções, resultados, estatísticas e funções `simulator_...`. |
