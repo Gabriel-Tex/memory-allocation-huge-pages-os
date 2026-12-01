@@ -18,6 +18,7 @@ typedef struct {
 allocation_result allocation_first_fit(model_state *state, int64_t size);
 allocation_result allocation_best_fit(model_state *state, int64_t size);
 allocation_result allocation_worst_fit(model_state *state, int64_t size);
+allocation_result allocation_next_fit(model_state *state, int64_t size);
 void allocation_result_dispose(allocation_result *result);
 
 #endif

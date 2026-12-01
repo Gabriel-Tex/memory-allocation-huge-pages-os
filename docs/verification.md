@@ -48,3 +48,12 @@ dois buracos de 8, um pedido de 9 falha com a mensagem prescrita e preserva
 ID e ponteiro. A suíte completa também passou com `-Werror`, AddressSanitizer e
 UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`, pela limitação do
 LeakSanitizer sob `ptrace` neste ambiente).
+
+## US-06
+
+`make test` executa `build/next_fit_test`. O exemplo oficial de 32 bytes
+produziu ID 4 em `@24 +4B` e ID 5 em `@0 +6B`, com ponteiro `@6`. O rastreio
+da volta registra `@28` antes de `@0`. Os testes também conferem ponteiro dentro
+de um buraco, ponteiro no fim da memória, liberação sem movimento do ponteiro,
+erro de tamanho e falha por fragmentação sem alteração de estado. O teste de
+falhas de `malloc` cobre preparação do rastreio e do estado candidato.

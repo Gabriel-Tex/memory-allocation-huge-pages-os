@@ -52,9 +52,19 @@ int main(void)
     assert(state.next_id == 2 && state.next_fit_cursor == 8);
     assert(state.blocks[0].id == 1 && state.blocks[0].size == 8);
     assert(model_validate(&state));
+    fail_after = 0;
+    result = allocation_next_fit(&state, 4);
+    assert(result.status == MODEL_RESOURCE_ERROR && state.next_id == 2);
+    assert(state.next_fit_cursor == 8);
+    allocation_result_dispose(&result);
+    fail_after = 1;
+    result = allocation_next_fit(&state, 4);
+    assert(result.status == MODEL_RESOURCE_ERROR && state.next_id == 2);
+    assert(state.next_fit_cursor == 8 && model_validate(&state));
+    allocation_result_dispose(&result);
     fail_after = -1;
     model_dispose(&snapshot);
     model_dispose(&state);
-    puts("US-02/03/04: falhas de preparação preservam o estado");
+    puts("US-02/03/04/06: falhas de preparação preservam o estado");
     return 0;
 }

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-05 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-06 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -94,7 +94,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero iniciar a busca após a última alocação, para comparar Next Fit às outras estratégias.
 
-**Pré-requisitos:** US-03 e US-04. **Estado:** planejada.
+**Pré-requisitos:** US-03 e US-04. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Partir do primeiro buraco cujo fim excede o ponteiro. 2. Examinar buracos circularmente, uma vez cada. 3. Atualizar ponteiro apenas após sucesso.
 

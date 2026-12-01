@@ -7,6 +7,7 @@ LDLIBS ?=
 BIN := build/memory_sim
 TEST_BIN := build/core_test
 FAILURE_TEST_BIN := build/model_failure_test
+NEXT_TEST_BIN := build/next_fit_test
 SOURCES := $(wildcard src/*.c src/core/*.c src/presentation/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
@@ -25,6 +26,10 @@ $(TEST_BIN): tests/core_test.c src/core/model.c src/core/allocation.c src/core/r
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
+$(NEXT_TEST_BIN): tests/next_fit_test.c src/core/model.c src/core/allocation.c src/core/release.c src/presentation/text.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
 build/model_fault.o: src/core/model.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
@@ -40,10 +45,11 @@ build/release_fault.o: src/core/release.c
 $(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: all $(TEST_BIN) $(FAILURE_TEST_BIN)
+test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN)
 	@./$(BIN) --help >/dev/null
 	@./$(TEST_BIN)
 	@./$(FAILURE_TEST_BIN)
+	@./$(NEXT_TEST_BIN)
 
 clean:
 	rm -rf build

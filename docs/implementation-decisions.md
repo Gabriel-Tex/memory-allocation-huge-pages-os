@@ -39,3 +39,12 @@ alocação. Best Fit escolhe o menor buraco suficiente; Worst Fit escolhe o maio
 Ambos examinam todos os buracos por endereço. A comparação estrita mantém o
 primeiro endereço em caso de empate. O cálculo de livre total e maior buraco
 percorre toda a memória mesmo se First Fit já encontrou um encaixe.
+
+## US-06 — Next Fit
+
+Next Fit usa a mesma preparação e publicação das outras políticas. A seleção
+começa no primeiro buraco cujo fim exclusivo excede o ponteiro, ou no primeiro
+buraco quando nenhum satisfaz essa condição. Uma rotação da lista visita cada
+bloco no máximo uma vez e registra os buracos em ordem de exame até encontrar
+o primeiro suficiente. O buraco é usado desde seu início, mesmo se o ponteiro
+estiver dentro dele. Apenas sucesso atualiza o ponteiro.
