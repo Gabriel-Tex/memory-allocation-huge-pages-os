@@ -5,17 +5,18 @@ set -eu
 demo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$demo_root"
 
-if [ ! -r /proc/meminfo ]; then
-    echo "Erro: /proc/meminfo indisponível; não é possível verificar HugeTLB." >&2
+demo_pool=/sys/kernel/mm/hugepages/hugepages-2048kB
+if [ ! -r "$demo_pool/free_hugepages" ] ||
+   [ ! -r "$demo_pool/resv_hugepages" ]; then
+    echo "Erro: pool HugeTLB de 2 MiB indisponível em $demo_pool." >&2
     exit 1
 fi
-demo_page_kib=$(awk '$1 == "Hugepagesize:" { print $2; exit }' /proc/meminfo)
-demo_free=$(awk '$1 == "HugePages_Free:" { print $2; exit }' /proc/meminfo)
-demo_reserved=$(awk '$1 == "HugePages_Rsvd:" { print $2; exit }' /proc/meminfo)
-if [ "$demo_page_kib" != 2048 ] || [ -z "$demo_free" ] ||
-   [ -z "$demo_reserved" ] || [ $((demo_free - demo_reserved)) -lt 106 ]; then
+demo_free=$(cat "$demo_pool/free_hugepages")
+demo_reserved=$(cat "$demo_pool/resv_hugepages")
+if [ -z "$demo_free" ] || [ -z "$demo_reserved" ] ||
+   [ $((demo_free - demo_reserved)) -lt 106 ]; then
     echo "Erro: a carga de 212 MiB exige 106 páginas HugeTLB livres de 2 MiB." >&2
-    echo "Observado: Hugepagesize=${demo_page_kib:-indisponível} kB; HugePages_Free=${demo_free:-indisponível}; HugePages_Rsvd=${demo_reserved:-indisponível}." >&2
+    echo "Observado no pool de 2 MiB: livres=${demo_free:-indisponível}; reservadas=${demo_reserved:-indisponível}." >&2
     echo "Prepare o pool no ambiente antes da apresentação; este roteiro não o modifica." >&2
     exit 1
 fi

@@ -2,8 +2,9 @@
 
 ## US-28 — Verificação da apresentação
 
-`scripts/presentation.sh` interrompe a demonstração quando o pool não tem
-106 páginas de 2 MiB livres após descontar páginas já reservadas. Com o
+`scripts/presentation.sh` consulta o pool específico de 2 MiB em `sysfs` e
+interrompe a demonstração quando ele não tem 106 páginas livres após
+descontar páginas já reservadas. Com o
 pool pronto, exige o teste de histórico e dados ativos em HugeTLB, a
 equivalência de todos os roteiros e o sucesso do benchmark antes de aceitar
 a comparação. O teste de Player exercita Next Fit, compactação `opt`, volta,

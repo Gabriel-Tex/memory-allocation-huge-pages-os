@@ -5,7 +5,8 @@
 `make test` passou após a inclusão do teste condicional de histórico normal
 e HugeTLB. Como `HugePages_Total: 0`, `HugePages_Free: 0`,
 `HugePages_Rsvd: 0` e `Hugepagesize: 2048 kB`, o teste informou que a rota
-HugeTLB continua pendente. `sh scripts/presentation.sh` saiu com status 1
+HugeTLB continua pendente. O pool de 2 MiB em `sysfs` também informou zero
+páginas livres e reservadas. `sh scripts/presentation.sh` saiu com status 1
 antes da medição, indicando a necessidade de 106 páginas livres e não
 reservadas; não alterou o pool. `./build/memory_sim bench` executou no Linux
 7.0.0-42-generic, Intel Core i5-7200U, com 212 MiB e 271.360.000 escritas

@@ -30,7 +30,7 @@ As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho
 lógico. A normal solicita ausência de THP; a HugeTLB exige páginas explícitas
 de 2 MiB e falha sem trocar de modo quando não há reserva. Consulte
-`HugePages_Total`, `HugePages_Free` e `Hugepagesize` em `/proc/meminfo` antes de
+o pool de 2 MiB em `/sys/kernel/mm/hugepages/hugepages-2048kB/` antes de
 testar o modo HugeTLB. A reserva do pool é uma preparação externa. A sessão em
 `src/app/session.[ch]` integra os mapeamentos às operações: cada bloco alocado
 recebe bytes reais determinísticos; leitura de bloco liberado é rejeitada.
@@ -47,10 +47,46 @@ inclui tempos, mediana, tamanho mapeado, página observada, integridade, kernel,
 CPU e estado do pool. A carga e a ordem são fixas. Sem HugeTLB disponível,
 mostra somente os tempos normais, explica a causa e sai com status 1. Para a
 apresentação, prepare **externamente** pelo menos 106 páginas HugeTLB livres
-de 2 MiB (212 MiB no total), confirme `Hugepagesize: 2048 kB` e
-`HugePages_Free` de pelo menos 106 em `/proc/meminfo`, e execute `bench`; o
+de 2 MiB (212 MiB no total) no pool de 2 MiB e execute `bench`; o
 programa não configura `nr_hugepages`. As medições variam conforme a máquina
 e a carga; o programa só anuncia ganho após comparar dados equivalentes.
+
+### Preparar o pool no Linux de apresentação
+
+Faça a reserva manualmente em uma máquina Linux própria ou peça ao
+administrador do laboratório. O [manual do kernel sobre HugeTLB](https://docs.kernel.org/admin-guide/mm/hugetlbpage.html)
+explica que páginas reservadas ficam indisponíveis para outros usos e que a
+reserva em tempo de execução pode falhar se faltar memória física contígua.
+Confira primeiro o pool específico de 2 MiB:
+
+```sh
+pool=/sys/kernel/mm/hugepages/hugepages-2048kB
+cat "$pool/nr_hugepages" "$pool/free_hugepages" "$pool/resv_hugepages"
+```
+
+Se o diretório não existir, o Linux usado não oferece esse tamanho de página.
+Em uma máquina dedicada, guarde o valor original e solicite ao kernel pelo
+menos 106 páginas. O comando `sudo` exige privilégios de administrador:
+
+```sh
+pool_original=$(cat "$pool/nr_hugepages")
+printf '%s\n' 106 | sudo tee "$pool/nr_hugepages" >/dev/null
+cat "$pool/nr_hugepages" "$pool/free_hugepages" "$pool/resv_hugepages"
+./scripts/presentation.sh
+```
+
+O roteiro exige `free_hugepages - resv_hugepages >= 106` e confirma o tipo
+de página efetivamente usado antes de aceitar os tempos. Se a reserva não
+atingir 106, peça ao administrador que a faça no início da inicialização do
+Linux, quando a memória costuma estar menos fragmentada. Ao terminar,
+restaure o valor original no mesmo terminal, após encerrar os programas:
+
+```sh
+printf '%s\n' "$pool_original" | sudo tee "$pool/nr_hugepages" >/dev/null
+```
+
+Não reduza um pool compartilhado usado por outros programas; combine a
+reserva e a restauração com o administrador nesse caso.
 
 Para ensaiar a apresentação em uma máquina já preparada, execute
 `./scripts/presentation.sh`. O roteiro exige pelo menos 106 páginas HugeTLB
