@@ -9,8 +9,9 @@ Os testes diretos da sessão conferem conteúdo após as três opções, inclusi
 quando origem e destino se sobrepõem.
 O parser aceita os sete comandos do enunciado e valida roteiros inteiros antes
 da execução. `session_execute` despacha comandos tipados à sessão e devolve
-status, linha e resultados das operações ou consultas. O executável ainda
-oferece apenas `--help`; a interface textual pertence às histórias seguintes.
+status, linha e resultados das operações ou consultas. A CLI interativa aceita
+`init`, `alloc`, `freeid`, `freeaddr`, `show`, `stats` e `defrag` até EOF; erros de
+comando não encerram a sessão.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho
@@ -22,13 +23,14 @@ testar o modo HugeTLB. A reserva do pool é uma preparação externa. A sessão 
 recebe bytes reais determinísticos; leitura de bloco liberado é rejeitada.
 `init` prepara estado e região novos antes de substituir os antigos. `make test`
 executa a comparação entre modos quando há páginas HugeTLB disponíveis; sem
-pool, registra a indisponibilidade sem fabricar resultado. A CLI ainda não
-despacha `defrag`; a execução textual será integrada nas histórias de interface.
+pool, registra a indisponibilidade sem fabricar resultado.
 
 ```sh
 make
 make test
 ./build/memory_sim --help
+./build/memory_sim cli
+./build/memory_sim --pages normal cli
 make clean
 ```
 

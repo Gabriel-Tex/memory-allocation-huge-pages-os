@@ -20,6 +20,7 @@ session_execution_result session_execute(session *current, const command *item)
     }
     result.kind = item->kind;
     result.line_number = item->line_number;
+    result.option = item->option;
     switch (item->kind) {
     case COMMAND_INIT: {
         session_status initialized = session_init_memory(current, item->value);

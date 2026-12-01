@@ -145,3 +145,14 @@ mesmo bloco se sobrepõem. O estado candidato só substitui o anterior após os
 movimentos; o custo acadêmico continua sendo a soma dos tamanhos lógicos dos
 blocos que mudaram de endereço. A API de sessão devolve o relatório de
 movimentos, que pertence ao chamador.
+
+## US-17 — Mapa e CLI interativa
+
+`text_print_map` expande os blocos lógicos somente na saída: imprime duas
+linhas por trecho, com `#`/`.` e IDs completos. O trecho contém até 64 colunas;
+quando algum ID usa mais de um dígito, menos endereços cabem em cada trecho.
+Endereços e tamanhos aparecem completos na lista de blocos. `cli` lê até EOF,
+mostra prompt apenas quando a entrada é um terminal e mantém a sessão após
+erros de sintaxe ou de operação. O modo de página é escolhido antes do primeiro
+`init`; sem `--pages`, usa região normal. A apresentação usa o resultado
+estruturado da sessão e não recalcula alocações.

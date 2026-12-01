@@ -6,6 +6,7 @@
 typedef struct {
     command_kind kind;
     size_t line_number;
+    session_compact_option option;
     model_status status;
     page_result page;
     allocation_result allocation;

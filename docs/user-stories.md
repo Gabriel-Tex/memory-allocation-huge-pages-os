@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07, US-11 a US-13, US-15 e US-16 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-17 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -124,7 +124,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero executar o simulador com páginas normais, para ter uma versão de referência funcional.
 
-**Pré-requisitos:** US-02. **Estado:** implementada; seleção `--pages normal` pela CLI pendente das histórias de interface. Evidência dos testes diretos em `docs/verification.md`.
+**Pré-requisitos:** US-02. **Estado:** concluída. Região e seleção `--pages normal` verificadas em `docs/verification.md`.
 
 **Passos:** 1. Mapear a região anônima para o tamanho lógico arredondado. 2. Solicitar ausência de THP e materializar páginas. 3. Encapsular leitura, escrita e liberação com limites.
 
@@ -254,7 +254,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário do terminal, quero consultar mapa e estatísticas legíveis, para verificar o estado sem abrir a visualização passo a passo.
 
-**Pré-requisitos:** US-07 e US-16. **Estado:** planejada.
+**Pré-requisitos:** US-07 e US-16. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Formatar o mapa em duas linhas de uso e IDs. 2. Listar blocos ativos e estatísticas. 3. Exibir erros sem encerrar a sessão interativa.
 

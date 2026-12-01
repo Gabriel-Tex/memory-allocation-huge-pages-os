@@ -79,8 +79,8 @@ teste injeta falhas de `mmap`, `madvise` e `munmap`, inclusive durante a limpeza
 e confirma diagnóstico sem acesso a `MAP_FAILED`. A suíte passou com `-Werror`,
 AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` pela limitação
 do ambiente sob `ptrace`). Não foi impresso rótulo de tamanho de página medido.
-A opção `--pages normal` ainda não foi verificada no executável: a CLI será
-integrada nas histórias de interface.
+A opção `--pages normal` e o padrão normal foram verificados no executável
+pela US-17; o exemplo oficial de 64 B produziu o mesmo mapa e as mesmas métricas.
 
 ## US-09
 
@@ -182,3 +182,14 @@ da sessão, incluindo erro de alocação, liberação e compactação. `show` e
 `stats` não mudam ID ou ponteiro; antes de `init`, não criam mapeamento.
 A suíte completa passou com `-Werror`, AddressSanitizer e
 UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`).
+
+## US-17
+
+`sh tests/cli_test.sh` passou. A CLI reproduziu o exemplo oficial de 64 B:
+mapa com 16 posições ocupadas, IDs 1 e 3 em `@0` e `@10`, 16 B ocupados, 48 B
+livres, um buraco e 25,00% de uso (impresso como `25.00%`). `show` e `stats`
+foram consultados em sequência. Outro fluxo verificou erro antes de `init`,
+falta de espaço, `defrag end`, comando sintaticamente inválido e continuação até
+o próximo `stats`. Com ID 10, o identificador apareceu completo e as linhas do
+mapa ficaram limitadas a 66 caracteres, incluindo colchetes. `--pages normal`
+e o modo normal padrão executaram a sessão.
