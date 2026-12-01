@@ -23,3 +23,11 @@ examinados e prepara uma lista nova antes de publicar ID e ponteiro. O resultado
 estruturado guarda o buraco escolhido e as métricas da falha. O módulo de
 apresentação formata a mensagem prescrita sem colocar texto no núcleo. A lista
 de buracos do resultado pertence ao chamador e deve ser liberada.
+
+## US-04 — Liberação e coalescência
+
+`release_by_id` e `release_by_address` usam a mesma transição interna. Ela
+identifica o bloco ativo, agrega no máximo um buraco em cada lado, prepara nova
+lista e só então publica o estado. O resultado registra o bloco liberado, os
+vizinhos incorporados e o buraco final. ID seguinte e ponteiro permanecem
+inalterados; erros de busca e de recurso também não mudam o estado.

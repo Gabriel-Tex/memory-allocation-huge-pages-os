@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01, US-02 e US-03 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-04 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -66,7 +66,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero liberar um bloco pelo ID ou por seu endereço inicial, para reutilizar memória e observar coalescência.
 
-**Pré-requisitos:** US-03. **Estado:** planejada.
+**Pré-requisitos:** US-03. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Localizar somente blocos ocupados ativos. 2. Aplicar a mesma transição para `freeid` e `freeaddr`. 3. Unir vizinhos livres e registrar os intervalos unidos.
 

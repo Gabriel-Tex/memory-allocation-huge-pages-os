@@ -1,4 +1,5 @@
 #include "core/allocation.h"
+#include "core/release.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -42,8 +43,18 @@ int main(void)
     assert(state.block_count == 1 && state.next_fit_cursor == 0);
     allocation_result_dispose(&result);
     fail_after = -1;
+    result = allocation_first_fit(&state, 8);
+    assert(result.status == MODEL_OK);
+    allocation_result_dispose(&result);
+    fail_after = 0;
+    release_result released = release_by_id(&state, 1);
+    assert(released.status == MODEL_RESOURCE_ERROR);
+    assert(state.next_id == 2 && state.next_fit_cursor == 8);
+    assert(state.blocks[0].id == 1 && state.blocks[0].size == 8);
+    assert(model_validate(&state));
+    fail_after = -1;
     model_dispose(&snapshot);
     model_dispose(&state);
-    puts("US-02/03: falhas de preparação preservam o estado");
+    puts("US-02/03/04: falhas de preparação preservam o estado");
     return 0;
 }

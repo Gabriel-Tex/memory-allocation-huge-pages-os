@@ -28,3 +28,12 @@ o rastreio quanto a lista candidata, sem publicar transição.
 A compilação com `-Werror` e os testes com AddressSanitizer e
 UndefinedBehaviorSanitizer passaram. LeakSanitizer não funciona neste ambiente
 sob `ptrace`; a execução usou `ASAN_OPTIONS=detect_leaks=0`.
+
+## US-04
+
+`make test` verifica liberação equivalente por ID e endereço, rejeição de ID
+inexistente, endereço interno, início livre e endereço fora da memória.
+Exercita coalescência à esquerda, à direita e dos dois lados, confere buracos
+registrados no resultado, ausência de buracos adjacentes, ID não reutilizado e
+ponteiro preservado. O teste de falha de `malloc` confirma que a liberação não
+publica um estado parcial.

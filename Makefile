@@ -21,7 +21,7 @@ build/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -MMD -MP -c -o $@ $<
 
-$(TEST_BIN): tests/core_test.c src/core/model.c src/core/allocation.c src/presentation/text.c
+$(TEST_BIN): tests/core_test.c src/core/model.c src/core/allocation.c src/core/release.c src/presentation/text.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
@@ -33,7 +33,11 @@ build/allocation_fault.o: src/core/allocation.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
 
-$(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o
+build/release_fault.o: src/core/release.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
+
+$(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: all $(TEST_BIN) $(FAILURE_TEST_BIN)

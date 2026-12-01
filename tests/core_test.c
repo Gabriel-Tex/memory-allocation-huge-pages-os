@@ -1,4 +1,5 @@
 #include "core/allocation.h"
+#include "core/release.h"
 #include "presentation/text.h"
 
 #include <assert.h>
@@ -159,12 +160,101 @@ static void test_first_fit_trace_and_errors(void)
     model_dispose(&state);
 }
 
+static void test_release_and_coalescence(void)
+{
+    model_state state = {0};
+    assert(model_init(&state, 64) == MODEL_OK);
+    for (int i = 0; i < 4; ++i) {
+        allocation_result allocation = allocation_first_fit(&state, i == 0 ? 10 : i == 1 ? 8 : i == 2 ? 6 : 4);
+        assert(allocation.status == MODEL_OK);
+        allocation_result_dispose(&allocation);
+    }
+    assert(state.next_fit_cursor == 28 && state.next_id == 5);
+    release_result result = release_by_id(&state, 2);
+    assert(result.status == MODEL_OK && result.affected_block.id == 2);
+    assert(result.affected_block.start == 10 && result.affected_block.size == 8);
+    assert(result.merged_count == 0 && result.final_hole.start == 10);
+    assert(result.final_hole.size == 8 && model_validate(&state));
+    char message[160];
+    assert(text_release_message(&result, message, sizeof(message)) > 0);
+    assert(strcmp(message, "Bloco id=2 liberado em @10 +8B") == 0);
+
+    result = release_by_id(&state, 1);
+    assert(result.status == MODEL_OK && result.merged_count == 1);
+    assert(result.merged_holes[0].start == 10 && result.final_hole.start == 0);
+    assert(result.final_hole.size == 18 && model_validate(&state));
+    result = release_by_address(&state, 24);
+    assert(result.status == MODEL_OK && result.merged_count == 1);
+    assert(result.merged_holes[0].start == 28 && result.final_hole.start == 24);
+    assert(result.final_hole.size == 40 && model_validate(&state));
+    result = release_by_id(&state, 3);
+    assert(result.status == MODEL_OK && result.merged_count == 2);
+    assert(result.merged_holes[0].start == 0 && result.merged_holes[1].start == 24);
+    assert(result.final_hole.start == 0 && result.final_hole.size == 64);
+    assert(state.block_count == 1 && state.next_id == 5 && state.next_fit_cursor == 28);
+    assert(model_validate(&state));
+    allocation_result allocation = allocation_first_fit(&state, 1);
+    assert(allocation.status == MODEL_OK && allocation.affected_block.id == 5);
+    allocation_result_dispose(&allocation);
+    model_dispose(&state);
+}
+
+static void test_release_equivalence_and_errors(void)
+{
+    model_state by_id = {0};
+    model_state by_address = {0};
+    assert(model_init(&by_id, 16) == MODEL_OK);
+    allocation_result allocation = allocation_first_fit(&by_id, 8);
+    assert(allocation.status == MODEL_OK);
+    allocation_result_dispose(&allocation);
+    assert(model_copy(&by_address, &by_id) == MODEL_OK);
+    release_result result = release_by_id(&by_id, 1);
+    assert(result.status == MODEL_OK);
+    result = release_by_address(&by_address, 0);
+    assert(result.status == MODEL_OK);
+    assert(by_id.block_count == by_address.block_count);
+    for (size_t i = 0; i < by_id.block_count; ++i) {
+        assert(by_id.blocks[i].start == by_address.blocks[i].start);
+        assert(by_id.blocks[i].size == by_address.blocks[i].size);
+        assert(by_id.blocks[i].id == by_address.blocks[i].id);
+    }
+    assert(by_id.next_id == by_address.next_id && by_id.next_fit_cursor == by_address.next_fit_cursor);
+
+    result = release_by_id(&by_id, 1);
+    assert(result.status == MODEL_ID_NOT_FOUND);
+    result = release_by_address(&by_id, 0);
+    assert(result.status == MODEL_ADDRESS_NOT_FOUND);
+    result = release_by_address(&by_id, 16);
+    assert(result.status == MODEL_ADDRESS_NOT_FOUND);
+    result = release_by_id(&by_id, 0);
+    assert(result.status == MODEL_INVALID_ID);
+    result = release_by_address(&by_id, -1);
+    assert(result.status == MODEL_INVALID_ADDRESS);
+    assert(by_id.block_count == 1 && by_id.blocks[0].size == 16);
+    assert(by_id.next_id == 2 && by_id.next_fit_cursor == 8);
+    assert(model_validate(&by_id));
+
+    assert(model_init(&by_id, 16) == MODEL_OK);
+    allocation = allocation_first_fit(&by_id, 8);
+    assert(allocation.status == MODEL_OK);
+    allocation_result_dispose(&allocation);
+    result = release_by_address(&by_id, 1);
+    assert(result.status == MODEL_ADDRESS_NOT_FOUND && by_id.blocks[0].id == 1);
+    assert(model_validate(&by_id));
+    model_dispose(&by_address);
+    model_dispose(&by_id);
+    result = release_by_id(&by_id, 1);
+    assert(result.status == MODEL_NOT_INITIALIZED);
+}
+
 int main(void)
 {
     test_init_and_copy();
     test_invalid_states();
     test_first_fit();
     test_first_fit_trace_and_errors();
-    puts("US-02/03: estado lógico e First Fit válidos");
+    test_release_and_coalescence();
+    test_release_equivalence_and_errors();
+    puts("US-02/03/04: estado, First Fit e liberação válidos");
     return 0;
 }
