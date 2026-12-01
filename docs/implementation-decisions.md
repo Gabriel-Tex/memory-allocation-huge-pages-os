@@ -31,3 +31,11 @@ identifica o bloco ativo, agrega no máximo um buraco em cada lado, prepara nova
 lista e só então publica o estado. O resultado registra o bloco liberado, os
 vizinhos incorporados e o buraco final. ID seguinte e ponteiro permanecem
 inalterados; erros de busca e de recurso também não mudam o estado.
+
+## US-05 — Best Fit e Worst Fit
+
+As três políticas implementadas compartilham a preparação e publicação da
+alocação. Best Fit escolhe o menor buraco suficiente; Worst Fit escolhe o maior.
+Ambos examinam todos os buracos por endereço. A comparação estrita mantém o
+primeiro endereço em caso de empate. O cálculo de livre total e maior buraco
+percorre toda a memória mesmo se First Fit já encontrou um encaixe.

@@ -247,6 +247,83 @@ static void test_release_equivalence_and_errors(void)
     assert(result.status == MODEL_NOT_INITIALIZED);
 }
 
+static void test_best_and_worst_fit(void)
+{
+    model_state base = {0};
+    model_state best = {0};
+    model_state worst = {0};
+    const int64_t sizes[] = {4, 8, 4, 12, 4, 8, 4};
+    assert(model_init(&base, 64) == MODEL_OK);
+    for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
+        allocation_result allocation = allocation_first_fit(&base, sizes[i]);
+        assert(allocation.status == MODEL_OK);
+        allocation_result_dispose(&allocation);
+    }
+    assert(release_by_id(&base, 2).status == MODEL_OK);
+    assert(release_by_id(&base, 4).status == MODEL_OK);
+    assert(release_by_id(&base, 6).status == MODEL_OK);
+    assert(model_validate(&base));
+    assert(model_copy(&best, &base) == MODEL_OK);
+    assert(model_copy(&worst, &base) == MODEL_OK);
+    allocation_result result = allocation_best_fit(&best, 7);
+    assert(result.status == MODEL_OK && result.chosen_hole.start == 4);
+    assert(result.chosen_hole.size == 8 && result.affected_block.id == 8);
+    assert(result.affected_block.start == 4 && best.next_fit_cursor == 11);
+    assert(result.examined_count == 4);
+    assert(result.examined_holes[0].start == 4 && result.examined_holes[1].start == 16);
+    assert(result.examined_holes[2].start == 32 && result.examined_holes[3].start == 44);
+    allocation_result_dispose(&result);
+    result = allocation_worst_fit(&worst, 7);
+    assert(result.status == MODEL_OK && result.chosen_hole.start == 44);
+    assert(result.chosen_hole.size == 20 && result.affected_block.id == 8);
+    assert(result.affected_block.start == 44 && worst.next_fit_cursor == 51);
+    assert(result.examined_count == 4 && model_validate(&worst));
+    allocation_result_dispose(&result);
+    assert(model_validate(&best));
+    model_dispose(&worst);
+    model_dispose(&best);
+    model_dispose(&base);
+}
+
+static void test_best_worst_tie_and_fragmentation(void)
+{
+    model_state base = {0};
+    model_state other = {0};
+    assert(model_init(&base, 32) == MODEL_OK);
+    for (int i = 0; i < 4; ++i) {
+        allocation_result allocation = allocation_first_fit(&base, 8);
+        assert(allocation.status == MODEL_OK);
+        allocation_result_dispose(&allocation);
+    }
+    assert(release_by_id(&base, 1).status == MODEL_OK);
+    assert(release_by_id(&base, 3).status == MODEL_OK);
+    assert(model_copy(&other, &base) == MODEL_OK);
+    allocation_result result = allocation_best_fit(&base, 9);
+    assert(result.status == MODEL_NO_SPACE && result.free_total == 16);
+    assert(result.largest_hole == 8 && result.examined_count == 2);
+    char message[160];
+    assert(text_allocation_message(&result, message, sizeof(message)) > 0);
+    assert(strcmp(message, "Erro: sem espaço contíguo para 9 bytes (livre total: 16, maior buraco: 8)") == 0);
+    allocation_result_dispose(&result);
+    result = allocation_worst_fit(&other, 9);
+    assert(result.status == MODEL_NO_SPACE && result.examined_count == 2);
+    allocation_result_dispose(&result);
+    assert(base.next_id == 5 && other.next_id == 5);
+    assert(base.next_fit_cursor == 32 && other.next_fit_cursor == 32);
+    result = allocation_best_fit(&base, 4);
+    assert(result.status == MODEL_OK && result.chosen_hole.start == 0);
+    assert(result.examined_count == 2 && result.examined_holes[0].start == 0);
+    assert(result.examined_holes[1].start == 16);
+    allocation_result_dispose(&result);
+    result = allocation_worst_fit(&other, 4);
+    assert(result.status == MODEL_OK && result.chosen_hole.start == 0);
+    assert(result.examined_count == 2 && result.examined_holes[1].start == 16);
+    allocation_result_dispose(&result);
+    assert(model_validate(&base) && model_validate(&other));
+    model_dispose(&other);
+    model_dispose(&base);
+}
+
 int main(void)
 {
     test_init_and_copy();
@@ -255,6 +332,8 @@ int main(void)
     test_first_fit_trace_and_errors();
     test_release_and_coalescence();
     test_release_equivalence_and_errors();
-    puts("US-02/03/04: estado, First Fit e liberação válidos");
+    test_best_and_worst_fit();
+    test_best_worst_tie_and_fragmentation();
+    puts("US-02 a US-05: regras do núcleo válidas");
     return 0;
 }

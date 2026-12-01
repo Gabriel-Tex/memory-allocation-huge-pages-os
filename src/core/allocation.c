@@ -4,6 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef enum {
+    FIT_FIRST,
+    FIT_BEST,
+    FIT_WORST
+} fit_policy;
+
 void allocation_result_dispose(allocation_result *result)
 {
     if (result == NULL) {
@@ -13,7 +19,7 @@ void allocation_result_dispose(allocation_result *result)
     *result = (allocation_result){0};
 }
 
-allocation_result allocation_first_fit(model_state *state, int64_t size)
+static allocation_result allocation_fit(model_state *state, int64_t size, fit_policy policy)
 {
     allocation_result result = {.status = MODEL_INVALID_STATE};
     if (state == NULL || !model_validate(state)) {
@@ -44,9 +50,13 @@ allocation_result allocation_first_fit(model_state *state, int64_t size)
         if (block.size > result.largest_hole) {
             result.largest_hole = block.size;
         }
-        if (chosen_index == state->block_count) {
+        if (policy != FIT_FIRST || chosen_index == state->block_count) {
             ++hole_count;
-            if (block.size >= result.requested_size) {
+            /* A ordem crescente e a comparação estrita resolvem empates pelo menor endereço. */
+            if (block.size >= result.requested_size &&
+                (chosen_index == state->block_count ||
+                 (policy == FIT_BEST && block.size < result.chosen_hole.size) ||
+                 (policy == FIT_WORST && block.size > result.chosen_hole.size))) {
                 chosen_index = i;
                 result.chosen_hole = block;
             }
@@ -124,4 +134,19 @@ allocation_result allocation_first_fit(model_state *state, int64_t size)
     result.affected_block = allocated;
     result.status = MODEL_OK;
     return result;
+}
+
+allocation_result allocation_first_fit(model_state *state, int64_t size)
+{
+    return allocation_fit(state, size, FIT_FIRST);
+}
+
+allocation_result allocation_best_fit(model_state *state, int64_t size)
+{
+    return allocation_fit(state, size, FIT_BEST);
+}
+
+allocation_result allocation_worst_fit(model_state *state, int64_t size)
+{
+    return allocation_fit(state, size, FIT_WORST);
 }

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-04 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-05 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -80,7 +80,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero comparar os menores e maiores buracos suficientes, para entender o efeito das políticas de escolha.
 
-**Pré-requisitos:** US-03 e US-04. **Estado:** planejada.
+**Pré-requisitos:** US-03 e US-04. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Percorrer todos os buracos livres. 2. Selecionar menor ou maior buraco suficiente. 3. Registrar a busca e testar empates.
 

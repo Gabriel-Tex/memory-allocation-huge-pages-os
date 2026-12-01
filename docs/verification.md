@@ -37,3 +37,14 @@ Exercita coalescência à esquerda, à direita e dos dois lados, confere buracos
 registrados no resultado, ausência de buracos adjacentes, ID não reutilizado e
 ponteiro preservado. O teste de falha de `malloc` confirma que a liberação não
 publica um estado parcial.
+
+## US-05
+
+`make test` verifica Best Fit no menor buraco suficiente e Worst Fit no maior,
+com buracos de 8, 12, 8 e 20 bytes. Confere que o resultado registra todos os
+buracos em ordem de endereço e que um empate entre dois buracos de 8 bytes
+escolhe o de menor endereço em ambas as políticas. Com 16 bytes livres em
+dois buracos de 8, um pedido de 9 falha com a mensagem prescrita e preserva
+ID e ponteiro. A suíte completa também passou com `-Werror`, AddressSanitizer e
+UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`, pela limitação do
+LeakSanitizer sob `ptrace` neste ambiente).

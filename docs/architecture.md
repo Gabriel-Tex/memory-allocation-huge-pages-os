@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init`, First Fit e liberação estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init`, First/Best/Worst Fit e liberação estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -84,7 +84,7 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/model.h` | Declarar bloco, estado lógico e operações de consulta/cópia para os outros módulos do núcleo. |
 | `src/core/model.c` | Criar, copiar e validar estados e invariantes dos blocos. |
 | `src/core/allocation.h` | Declarar a seleção de buracos e o rastreio de busca. |
-| `src/core/allocation.c` | Implementar First, Best, Worst e Next Fit sem I/O. |
+| `src/core/allocation.c` | First, Best e Worst Fit implementados sem I/O; Next Fit planejado. |
 | `src/core/release.[ch]` | Implementar liberação por ID ou início do bloco e coalescência; implementado. |
 | `src/core/compaction.h` | Declarar cálculo de cortes, destinos, movimentos e custo. |
 | `src/core/compaction.c` | Implementar os layouts `init`, `end` e `opt` e o desempate. |
