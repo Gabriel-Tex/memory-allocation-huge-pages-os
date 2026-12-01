@@ -94,16 +94,16 @@ O núcleo calcula o layout para um corte entre blocos ocupados; `end` usa o
 corte após o último. A lista candidata e o relatório de movimentos são
 preparados antes de substituir o estado. Cada movimento conta o tamanho do
 bloco cujo início mudou, sem considerar distância. O ponteiro volta a zero
-mesmo quando nenhum bloco se move. A sessão ainda não chama essa transição:
-a movimentação segura dos bytes físicos será adicionada na US-14.
+mesmo quando nenhum bloco se move. A sessão usa esse resultado para mover os
+bytes antes de publicar o novo estado.
 
 ## US-12 — Compactação com buraco no início
 
 `init` usa o mesmo cálculo por corte, com `k=0`: todo o espaço livre fica antes
 dos blocos ocupados, que mantêm a ordem. Somente inícios alterados entram no
 relatório; estados vazios, cheios ou já nesse layout conservam zero movimentos.
-O ponteiro volta a zero em todos os sucessos. A sessão continua sem executar
-compactação até a movimentação física da US-14.
+O ponteiro volta a zero em todos os sucessos. A sessão move os bytes dos blocos
+que mudam de início antes de confirmar o layout.
 
 ## US-13 — Corte de menor custo
 
@@ -112,3 +112,14 @@ soma o tamanho dos blocos cujo início mudaria, independentemente da distância.
 Os cortes são visitados em ordem crescente; em custo igual, o último mantém
 o maior `k`. A lista de destino e o relatório são preparados apenas para o
 corte vencedor, antes da publicação do estado.
+
+## US-14 — Movimentação de dados
+
+`session_compact` calcula a compactação em uma cópia do estado e valida todos os
+intervalos de origem e destino antes de escrever. O prefixo que anda à esquerda
+é movido em ordem crescente; o sufixo que anda à direita, em ordem decrescente.
+`page_region_move` usa `memmove` para preservar bytes quando os intervalos do
+mesmo bloco se sobrepõem. O estado candidato só substitui o anterior após os
+movimentos; o custo acadêmico continua sendo a soma dos tamanhos lógicos dos
+blocos que mudaram de endereço. A API de sessão devolve o relatório de
+movimentos, que pertence ao chamador.

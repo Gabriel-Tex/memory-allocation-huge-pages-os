@@ -3,9 +3,10 @@
 Projeto em C17 para Linux. A base de compilação, `init`, First/Best/Worst/Next Fit,
 liberação por ID ou endereço, mapa lógico e estatísticas estão implementados
 no núcleo em `src/core/`.
-`defrag end`, `defrag init` e `defrag opt` estão implementados no núcleo lógico, com
-relatório de blocos movidos e bytes deslocados. A movimentação dos bytes na
-sessão pertence à US-14.
+`defrag end`, `defrag init` e `defrag opt` calculam posições e custos no núcleo;
+`session_compact` move os bytes ativos na região mapeada e publica o novo estado.
+Os testes diretos da sessão conferem conteúdo após as três opções, inclusive
+quando origem e destino se sobrepõem.
 O executável ainda oferece apenas `--help`; os comandos interativos pertencem
 às histórias de CLI posteriores.
 
@@ -19,7 +20,8 @@ testar o modo HugeTLB. A reserva do pool é uma preparação externa. A sessão 
 recebe bytes reais determinísticos; leitura de bloco liberado é rejeitada.
 `init` prepara estado e região novos antes de substituir os antigos. `make test`
 executa a comparação entre modos quando há páginas HugeTLB disponíveis; sem
-pool, registra a indisponibilidade sem fabricar resultado.
+pool, registra a indisponibilidade sem fabricar resultado. A CLI ainda não
+despacha `defrag`; a execução textual será integrada nas histórias de interface.
 
 ```sh
 make

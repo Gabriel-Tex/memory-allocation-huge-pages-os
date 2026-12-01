@@ -117,8 +117,8 @@ volta a zero. `freeaddr 18` é rejeitado e `freeaddr 10` libera o bloco movido.
 Memória vazia, cheia e já compacta não geram movimento ou buraco de tamanho
 zero. Falhas injetadas de alocação ao preparar lista ou relatório preservam
 estado. A suíte passou com `-Werror`, AddressSanitizer e
-UndefinedBehaviorSanitizer (`detect_leaks=0`). A movimentação de conteúdo
-físico permanece na US-14.
+UndefinedBehaviorSanitizer (`detect_leaks=0`). A sessão também preserva os bytes
+dos IDs 1 e 3 após `end`, inclusive quando o movimento se sobrepõe à origem.
 
 ## US-12
 
@@ -129,6 +129,7 @@ Nova compactação no mesmo layout informa zero movimentos; memória vazia e
 cheia também permanecem válidas sem buraco de tamanho zero. Falhas injetadas
 nas duas alocações preparatórias preservam o estado. A suíte passou com
 `-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0`).
+Na sessão, `init` preserva os bytes dos IDs 1 e 3 nos destinos `@48` e `@58`.
 
 ## US-13
 
@@ -138,3 +139,21 @@ Com um único buraco intermediário, `opt` escolhe `k=1` com custo zero e sem
 movimento. Memória vazia escolhe `k=0`; memória cheia desempata pelo maior
 `k`, sem criar buraco. Ponteiro, IDs, destinos e invariantes são conferidos.
 Falhas injetadas nas alocações preparatórias não publicam transição.
+Na sessão, `opt` preserva os bytes ativos após o movimento e mantém o custo
+lógico de 6 B. A suíte completa passou também com `-Werror`, AddressSanitizer
+e UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`).
+
+## US-14
+
+`make test` executa `build/session_test`, `build/session_fault_test` e
+`build/page_region_test`. As três opções foram aplicadas ao exemplo oficial de
+64 B, com custos de 6, 16 e 6 B; todos os bytes dos IDs ativos foram conferidos
+por ID e deslocamento após cada movimento. Casos de 32 B cobrem sobreposição
+à esquerda e à direita; um cenário de 64 B move vários blocos com buracos
+intermediários. `freeaddr` no novo início encontra o bloco movido. Opção
+inválida, falha de alocação ao preparar estado e falha injetada no primeiro
+movimento conservam estado e dados anteriores. `page_region_move` rejeita
+intervalo além do tamanho lógico. A suíte passou com C17, `-Wall -Wextra
+-Wpedantic -Werror`, AddressSanitizer e UndefinedBehaviorSanitizer
+(`ASAN_OPTIONS=detect_leaks=0`). O teste de compactação em HugeTLB está
+preparado, mas não executou a rota de sucesso porque `HugePages_Total: 0`.

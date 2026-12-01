@@ -30,7 +30,8 @@ typedef enum {
     MODEL_ID_NOT_FOUND,
     MODEL_ADDRESS_NOT_FOUND,
     MODEL_RESOURCE_ERROR,
-    MODEL_INVALID_STATE
+    MODEL_INVALID_STATE,
+    MODEL_INVALID_OPTION
 } model_status;
 
 void model_dispose(model_state *state);

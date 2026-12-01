@@ -119,3 +119,19 @@ page_result page_region_write(page_region *region, size_t offset, const void *bu
     }
     return page_failure(PAGE_OK, 0);
 }
+
+page_result page_region_check_range(const page_region *region, size_t offset, size_t size)
+{
+    return page_failure(page_in_bounds(region, offset, size) ? PAGE_OK : PAGE_OUT_OF_RANGE, 0);
+}
+
+page_result page_region_move(page_region *region, size_t destination, size_t origin, size_t size)
+{
+    if (!page_in_bounds(region, origin, size) || !page_in_bounds(region, destination, size)) {
+        return page_failure(PAGE_OUT_OF_RANGE, 0);
+    }
+    if (size != 0) {
+        memmove(region->data + destination, region->data + origin, size);
+    }
+    return page_failure(PAGE_OK, 0);
+}

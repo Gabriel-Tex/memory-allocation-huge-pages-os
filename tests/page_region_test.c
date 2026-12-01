@@ -46,6 +46,25 @@ static void test_invalid_sizes(void)
     assert(page_region_write(&region, 0, NULL, 0).status == PAGE_OUT_OF_RANGE);
 }
 
+static void test_overlapping_move(void)
+{
+    page_region region = {0};
+    assert(page_region_create(&region, 32, PAGE_MODE_NORMAL).status == PAGE_OK);
+    unsigned char original[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+    unsigned char observed[8] = {0};
+    assert(page_region_write(&region, 0, original, sizeof(original)).status == PAGE_OK);
+    assert(page_region_check_range(&region, 4, 8).status == PAGE_OK);
+    assert(page_region_move(&region, 4, 0, 8).status == PAGE_OK);
+    assert(page_region_read(&region, 4, observed, sizeof(observed)).status == PAGE_OK);
+    assert(memcmp(original, observed, sizeof(original)) == 0);
+    assert(page_region_move(&region, 0, 4, 8).status == PAGE_OK);
+    assert(page_region_read(&region, 0, observed, sizeof(observed)).status == PAGE_OK);
+    assert(memcmp(original, observed, sizeof(original)) == 0);
+    assert(page_region_move(&region, 30, 0, 8).status == PAGE_OUT_OF_RANGE);
+    assert(page_region_check_range(&region, 30, 8).status == PAGE_OUT_OF_RANGE);
+    assert(page_region_destroy(&region).status == PAGE_OK);
+}
+
 static void test_hugetlb_mapping(void)
 {
     page_region region = {0};
@@ -72,6 +91,7 @@ int main(void)
 {
     test_normal_mapping();
     test_invalid_sizes();
+    test_overlapping_move();
     test_hugetlb_mapping();
     puts("US-08: região normal válida");
     return 0;

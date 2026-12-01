@@ -158,6 +158,84 @@ release_result session_release_by_address(session *current, int64_t address)
     return release_by_address(&current->state, address);
 }
 
+session_compaction_result session_compact(session *current, session_compact_option option)
+{
+    session_compaction_result answer = {
+        .compaction = {.status = MODEL_INVALID_STATE},
+        .page = {.status = PAGE_OK},
+    };
+    if (!session_valid(current)) {
+        return answer;
+    }
+    if (!model_is_initialized(&current->state)) {
+        answer.compaction.status = MODEL_NOT_INITIALIZED;
+        return answer;
+    }
+    if (option != SESSION_COMPACT_END && option != SESSION_COMPACT_INIT &&
+        option != SESSION_COMPACT_OPT) {
+        answer.compaction.status = MODEL_INVALID_OPTION;
+        return answer;
+    }
+    model_state candidate = {0};
+    answer.compaction.status = model_copy(&candidate, &current->state);
+    if (answer.compaction.status != MODEL_OK) {
+        return answer;
+    }
+    if (option == SESSION_COMPACT_END) {
+        answer.compaction = compaction_end(&candidate);
+    } else if (option == SESSION_COMPACT_INIT) {
+        answer.compaction = compaction_init(&candidate);
+    } else {
+        answer.compaction = compaction_opt(&candidate);
+    }
+    if (answer.compaction.status != MODEL_OK) {
+        model_dispose(&candidate);
+        return answer;
+    }
+    for (size_t i = 0; i < answer.compaction.moved_count; ++i) {
+        compaction_movement movement = answer.compaction.movements[i];
+        if (movement.origin.id != movement.destination.id ||
+            movement.origin.size != movement.destination.size ||
+            page_region_check_range(&current->region, movement.origin.start,
+                                    movement.origin.size).status != PAGE_OK ||
+            page_region_check_range(&current->region, movement.destination.start,
+                                    movement.destination.size).status != PAGE_OK) {
+            answer.compaction.status = MODEL_INVALID_STATE;
+            answer.page.status = PAGE_OUT_OF_RANGE;
+            model_dispose(&candidate);
+            return answer;
+        }
+    }
+    /* Prefixo à esquerda em ordem direta; sufixo à direita em ordem inversa. */
+    for (size_t i = 0; i < answer.compaction.moved_count; ++i) {
+        compaction_movement movement = answer.compaction.movements[i];
+        if (movement.destination.start < movement.origin.start) {
+            answer.page = page_region_move(&current->region, movement.destination.start,
+                                           movement.origin.start, movement.origin.size);
+            if (answer.page.status != PAGE_OK) {
+                answer.compaction.status = MODEL_RESOURCE_ERROR;
+                model_dispose(&candidate);
+                return answer;
+            }
+        }
+    }
+    for (size_t i = answer.compaction.moved_count; i > 0; --i) {
+        compaction_movement movement = answer.compaction.movements[i - 1];
+        if (movement.destination.start > movement.origin.start) {
+            answer.page = page_region_move(&current->region, movement.destination.start,
+                                           movement.origin.start, movement.origin.size);
+            if (answer.page.status != PAGE_OK) {
+                answer.compaction.status = MODEL_RESOURCE_ERROR;
+                model_dispose(&candidate);
+                return answer;
+            }
+        }
+    }
+    model_dispose(&current->state);
+    current->state = candidate;
+    return answer;
+}
+
 session_status session_read_active(const session *current, int64_t id,
                                    size_t offset, void *buffer, size_t size)
 {

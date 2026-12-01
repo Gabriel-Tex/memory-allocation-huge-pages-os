@@ -51,15 +51,15 @@ build/page_region_fault.o: src/platform/page_region.c
 $(PAGE_FAULT_TEST_BIN): tests/page_region_fault_test.c build/page_region_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(SESSION_TEST_BIN): tests/session_test.c src/app/session.c src/core/model.c src/core/allocation.c src/core/release.c src/core/query.c src/platform/page_region.c
+$(SESSION_TEST_BIN): tests/session_test.c src/app/session.c src/core/model.c src/core/allocation.c src/core/compaction.c src/core/release.c src/core/query.c src/platform/page_region.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 build/session_fault.o: src/app/session.c
 	@mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dpage_region_write=session_test_write -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dpage_region_write=session_test_write -Dpage_region_move=session_test_move -c -o $@ $<
 
-$(SESSION_FAULT_TEST_BIN): tests/session_fault_test.c build/session_fault.o build/model_fault.o build/allocation_fault.o build/release_fault.o build/page_region_fault.o
+$(SESSION_FAULT_TEST_BIN): tests/session_fault_test.c build/session_fault.o build/model_fault.o build/allocation_fault.o build/release_fault.o build/compaction_fault.o build/page_region_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(COMPACTION_TEST_BIN): tests/compaction_test.c src/core/model.c src/core/allocation.c src/core/release.c src/core/compaction.c

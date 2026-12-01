@@ -36,5 +36,7 @@ page_result page_region_create(page_region *region, size_t logical_size, page_mo
 page_result page_region_destroy(page_region *region);
 page_result page_region_read(const page_region *region, size_t offset, void *buffer, size_t size);
 page_result page_region_write(page_region *region, size_t offset, const void *buffer, size_t size);
+page_result page_region_check_range(const page_region *region, size_t offset, size_t size);
+page_result page_region_move(page_region *region, size_t destination, size_t origin, size_t size);
 
 #endif

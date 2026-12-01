@@ -34,6 +34,8 @@ int text_allocation_message(const allocation_result *result, char *buffer, size_
         return snprintf(buffer, capacity, "Erro: não foi possível preparar a alocação");
     case MODEL_INVALID_STATE:
         return snprintf(buffer, capacity, "Erro: estado lógico inválido");
+    case MODEL_INVALID_OPTION:
+        return -1;
     }
     return -1;
 }
@@ -63,6 +65,8 @@ int text_release_message(const release_result *result, char *buffer, size_t capa
         return snprintf(buffer, capacity, "Erro: não foi possível preparar a liberação");
     case MODEL_INVALID_STATE:
         return snprintf(buffer, capacity, "Erro: estado lógico inválido");
+    case MODEL_INVALID_OPTION:
+        return -1;
     case MODEL_INVALID_SIZE:
     case MODEL_NO_SPACE:
     case MODEL_ID_EXHAUSTED:

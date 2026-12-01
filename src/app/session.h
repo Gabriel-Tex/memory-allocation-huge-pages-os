@@ -2,6 +2,7 @@
 #define SESSION_H
 
 #include "core/allocation.h"
+#include "core/compaction.h"
 #include "core/release.h"
 #include "platform/page_region.h"
 
@@ -11,6 +12,12 @@ typedef enum {
     SESSION_WORST,
     SESSION_NEXT
 } session_fit;
+
+typedef enum {
+    SESSION_COMPACT_END,
+    SESSION_COMPACT_INIT,
+    SESSION_COMPACT_OPT
+} session_compact_option;
 
 typedef struct {
     model_state state;
@@ -29,11 +36,18 @@ typedef struct {
     page_result page;
 } session_allocation_result;
 
+typedef struct {
+    compaction_result compaction;
+    page_result page;
+} session_compaction_result;
+
 /* Uma sessão zerada usa páginas normais; o modo é fixado antes do primeiro init. */
 session_status session_init_memory(session *current, int64_t size);
 session_allocation_result session_allocate(session *current, int64_t size, session_fit fit);
 release_result session_release_by_id(session *current, int64_t id);
 release_result session_release_by_address(session *current, int64_t address);
+/* O chamador libera compaction.movements com compaction_result_dispose. */
+session_compaction_result session_compact(session *current, session_compact_option option);
 session_status session_read_active(const session *current, int64_t id,
                                    size_t offset, void *buffer, size_t size);
 session_status session_dispose(session *current);

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07 e US-11–US-13 concluídas; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07 e US-11 a US-13 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -168,7 +168,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero `defrag end`, para reunir os blocos ocupados no início e eliminar buracos intermediários.
 
-**Pré-requisitos:** US-04. **Estado:** concluída no núcleo lógico. Evidência em `docs/verification.md`; dados físicos serão movidos na US-14.
+**Pré-requisitos:** US-04. **Estado:** concluída. Núcleo lógico e dados ativos verificados em `docs/verification.md`.
 
 **Passos:** 1. Calcular destinos em ordem de endereço. 2. Preservar ID, tamanho e ordem. 3. Relatar movimentos e zerar ponteiro.
 
@@ -182,7 +182,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero `defrag init`, para observar a alternativa que agrupa os ocupados no fim.
 
-**Pré-requisitos:** US-11 para o cálculo compartilhado de destinos. **Estado:** concluída no núcleo lógico. Evidência em `docs/verification.md`; dados físicos serão movidos na US-14.
+**Pré-requisitos:** US-11 para o cálculo compartilhado de destinos. **Estado:** concluída. Núcleo lógico e dados ativos verificados em `docs/verification.md`.
 
 **Passos:** 1. Calcular o layout com todos os ocupados à direita. 2. Reusar a contagem de movimentos e validação. 3. Conferir casos de borda.
 
@@ -196,7 +196,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero `defrag opt`, para obter um único buraco movendo o menor número de bytes.
 
-**Pré-requisitos:** US-11 e US-12. **Estado:** concluída no núcleo lógico. Evidência em `docs/verification.md`; movimentação dos bytes permanece na US-14.
+**Pré-requisitos:** US-11 e US-12. **Estado:** concluída. Núcleo lógico e dados ativos verificados em `docs/verification.md`.
 
 **Passos:** 1. Avaliar cortes `k` de zero ao número de blocos ativos. 2. Somar tamanhos somente de blocos cujo início muda. 3. Desempatar pelo maior `k`.
 
@@ -210,7 +210,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero que a compactação mova os dados dos blocos ativos junto com seus metadados, para que o simulador paginado continue consistente.
 
-**Pré-requisitos:** US-10–US-13. **Estado:** planejada.
+**Pré-requisitos:** US-10–US-13. **Estado:** implementada e verificada no modo normal; verificação de sucesso em HugeTLB aguarda pool externo. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Preparar layout e movimentos antes da escrita. 2. Mover prefixo à esquerda e sufixo à direita em ordem segura. 3. Conferir dados após cada opção.
 

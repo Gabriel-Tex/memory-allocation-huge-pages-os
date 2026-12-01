@@ -12,6 +12,7 @@ static int fail_advice;
 static int fail_unmap_count;
 static int fail_malloc_after = -1;
 static int fail_write_after = -1;
+static int fail_move_once;
 
 void *model_test_malloc(size_t size)
 {
@@ -63,6 +64,16 @@ page_result session_test_write(page_region *region, size_t offset,
         --fail_write_after;
     }
     return page_region_write(region, offset, buffer, size);
+}
+
+page_result session_test_move(page_region *region, size_t destination,
+                              size_t origin, size_t size)
+{
+    if (fail_move_once) {
+        fail_move_once = 0;
+        return (page_result){.status = PAGE_OUT_OF_RANGE};
+    }
+    return page_region_move(region, destination, origin, size);
 }
 
 static void check_first_byte(const session *current, uint64_t id)
@@ -152,10 +163,33 @@ int main(void)
         }
     }
 
+    assert(session_release_by_id(&current, 1).status == MODEL_OK);
+    assert(current.state.blocks[1].id == 2 && current.state.blocks[1].start == 1);
+    fail_malloc_after = 0;
+    session_compaction_result compacted = session_compact(&current, SESSION_COMPACT_END);
+    assert(compacted.compaction.status == MODEL_RESOURCE_ERROR);
+    compaction_result_dispose(&compacted.compaction);
+    fail_malloc_after = -1;
+    fail_move_once = 1;
+    compacted = session_compact(&current, SESSION_COMPACT_END);
+    assert(compacted.compaction.status == MODEL_RESOURCE_ERROR);
+    assert(compacted.page.status == PAGE_OUT_OF_RANGE);
+    compaction_result_dispose(&compacted.compaction);
+    assert(current.state.blocks[1].start == 1 && current.state.next_fit_cursor == 5001);
+    assert(session_read_active(&current, 2, 4999, bytes, 1).page.status == PAGE_OK);
+    assert(bytes[0] == session_pattern_byte(2, 4999));
+    compacted = session_compact(&current, SESSION_COMPACT_END);
+    assert(compacted.compaction.status == MODEL_OK);
+    assert(compacted.compaction.moved_count == 1 && compacted.compaction.moved_bytes == 5000);
+    assert(current.state.blocks[0].id == 2 && current.state.blocks[0].start == 0);
+    compaction_result_dispose(&compacted.compaction);
+    assert(session_read_active(&current, 2, 4999, bytes, 1).page.status == PAGE_OK);
+    assert(bytes[0] == session_pattern_byte(2, 4999));
+
     fail_unmap_count = 1;
     assert(session_dispose(&current).page.status == PAGE_UNMAP_ERROR);
     assert(current.state.next_id == 3 && current.region.data != NULL);
     assert(session_dispose(&current).model_status == MODEL_OK);
-    puts("US-10: falhas preservam estado e dados ativos");
+    puts("US-10/14: falhas preservam estado e dados ativos");
     return 0;
 }
