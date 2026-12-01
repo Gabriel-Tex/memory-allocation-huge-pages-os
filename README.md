@@ -16,6 +16,9 @@ comando não encerram a sessão.
 linhas em branco são ignorados. O arquivo inteiro é validado antes do primeiro
 comando. Erros de operação incluem o número da linha e não impedem os passos
 seguintes. Arquivos devem estar em UTF-8.
+O núcleo de navegação visual já conserva resultados e restaura IDs, ponteiro e
+bytes ativos ao voltar. A interface de terminal será ligada nas próximas
+histórias.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho

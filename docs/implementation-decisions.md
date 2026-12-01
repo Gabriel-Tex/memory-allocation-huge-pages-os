@@ -166,3 +166,14 @@ completas; arquivo ausente, falha de leitura ou erro sintático não iniciam a
 sessão. A execução usa `session_execute` e a mesma apresentação da CLI, com
 prefixo de linha nos erros de operação. Esses erros não interrompem os comandos
 seguintes. `--pages` define o modo para todos os `init` do roteiro.
+
+## US-19 — Histórico visual
+
+O Player filtra `show` e `stats` ao carregar o roteiro e começa no passo zero,
+sem memória. Cada passo guarda o resultado estruturado e cópias dos estados
+antes e depois. Voltar e avançar após uma volta restauram essas cópias, sem
+reexecutar o comando ou alterar o rastreio registrado. `session_restore`
+prepara nova região, reconstrói somente bytes ativos pelo padrão de ID e
+deslocamento e publica o estado depois de concluída a preparação. Um erro de
+operação fica no histórico como passo sem transição. Troca de roteiro só
+substitui comandos e histórico após validação integral.

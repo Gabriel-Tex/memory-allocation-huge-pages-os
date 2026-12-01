@@ -208,3 +208,14 @@ de HugeTLB e não criou memória normal implicitamente; o modo desconhecido foi
 rejeitado. A rota de sucesso HugeTLB permanece pendente de pool reservado.
 `make test` passou na compilação padrão e com `-Werror`, AddressSanitizer e
 UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`).
+
+## US-19
+
+`make build/player_test && ./build/player_test` passou. O roteiro Next Fit de
+32 B contém sete passos visuais após filtrar `show` e `stats`; o passo zero não
+tem memória. Avanço até o fim e volta até o início respeitam limites. Voltar do
+ID 5 e avançar novamente recuperou o mesmo resultado, ID seguinte, ponteiro e
+byte ativo. Outro roteiro cobriu falha de alocação como passo, coalescência,
+`defrag end`, novo `init`, volta e integridade do ID 3 após movimentação. Erro
+sintático na troca de roteiro preservou o passo atual; roteiro vazio ficou em
+zero passos.

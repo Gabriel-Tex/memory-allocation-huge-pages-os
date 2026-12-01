@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-18 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-19 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -284,7 +284,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero avançar, voltar e reiniciar um roteiro, para comparar estados sem perder IDs ou o ponteiro Next Fit.
 
-**Pré-requisitos:** US-16 e US-18. **Estado:** planejada.
+**Pré-requisitos:** US-16 e US-18. **Estado:** concluída na API do Player. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Filtrar `show` e `stats` da contagem visual. 2. Guardar estado e resultado de cada passo. 3. Restaurar estado lógico e conteúdo ativo ao voltar ou reiniciar.
 

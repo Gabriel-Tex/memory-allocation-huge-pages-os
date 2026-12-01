@@ -100,8 +100,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/app/session.h` | Expor `init`, alocação, liberação, compactação e consultas com modo fixo; implementado. |
 | `src/app/session.c` | Coordenar candidato lógico, dados físicos e publicação, inclusive movimentos da compactação; implementado. |
 | `src/app/execution.[ch]` | Despachar comandos tipados à sessão e devolver resultados estruturados com linha e status; implementado. |
-| `src/app/player.h` | Expor carregamento, avanço, volta, reinício e estado do reprodutor. |
-| `src/app/player.c` | Manter passos e resultados, restaurar estado e conteúdo e controlar a reprodução. |
+| `src/app/player.h` | Expor carregamento, avanço, volta, reinício e estado do reprodutor; implementado. |
+| `src/app/player.c` | Manter passos e resultados e restaurar estado e conteúdo; implementado. |
 | `src/app/benchmark.h` | Declarar parâmetros e relatório da comparação. |
 | `src/app/benchmark.c` | Gerar carga determinística, executar ambos os modos e calcular tempos e integridade. |
 | `src/presentation/text.h` | Declarar formatação textual de mapa, estatísticas e resultados; implementado. |

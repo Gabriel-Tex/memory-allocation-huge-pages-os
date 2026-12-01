@@ -42,6 +42,66 @@ static page_result session_discard_candidate(session *current, page_region *cand
     return discarded;
 }
 
+session_status session_restore(session *current, const model_state *snapshot)
+{
+    if (!session_valid(current) || snapshot == NULL || !model_validate(snapshot)) {
+        return session_answer(MODEL_INVALID_STATE, session_page_ok());
+    }
+    if (current->pending_region.data != NULL) {
+        page_result pending = page_region_destroy(&current->pending_region);
+        if (pending.status != PAGE_OK) {
+            return session_answer(MODEL_RESOURCE_ERROR, pending);
+        }
+    }
+    model_state candidate_state = {0};
+    model_status copied = model_copy(&candidate_state, snapshot);
+    if (copied != MODEL_OK) {
+        return session_answer(copied, session_page_ok());
+    }
+    page_region candidate_region = {0};
+    page_result page = session_page_ok();
+    if (model_is_initialized(snapshot)) {
+        page = page_region_create(&candidate_region, snapshot->total_size, current->mode);
+        if (page.status != PAGE_OK) {
+            page_result discarded = session_discard_candidate(current, &candidate_region);
+            model_dispose(&candidate_state);
+            return session_answer(MODEL_RESOURCE_ERROR,
+                                  discarded.status == PAGE_OK ? page : discarded);
+        }
+        unsigned char bytes[PATTERN_CHUNK_SIZE];
+        for (size_t i = 0; i < snapshot->block_count; ++i) {
+            model_block block = snapshot->blocks[i];
+            if (block.id == 0) continue;
+            for (size_t written = 0; written < block.size;) {
+                size_t count = block.size - written;
+                if (count > sizeof(bytes)) count = sizeof(bytes);
+                for (size_t j = 0; j < count; ++j) {
+                    bytes[j] = session_pattern_byte(block.id, written + j);
+                }
+                page = page_region_write(&candidate_region, block.start + written, bytes, count);
+                if (page.status != PAGE_OK) {
+                    page_result discarded = session_discard_candidate(current, &candidate_region);
+                    model_dispose(&candidate_state);
+                    return session_answer(MODEL_RESOURCE_ERROR,
+                                          discarded.status == PAGE_OK ? page : discarded);
+                }
+                written += count;
+            }
+        }
+    }
+    page = page_region_destroy(&current->region);
+    if (page.status != PAGE_OK) {
+        page_result discarded = session_discard_candidate(current, &candidate_region);
+        model_dispose(&candidate_state);
+        return session_answer(MODEL_RESOURCE_ERROR,
+                              discarded.status == PAGE_OK ? page : discarded);
+    }
+    model_dispose(&current->state);
+    current->state = candidate_state;
+    current->region = candidate_region;
+    return session_answer(MODEL_OK, session_page_ok());
+}
+
 session_status session_init_memory(session *current, int64_t size)
 {
     if (!session_valid(current)) {

@@ -16,6 +16,7 @@ SESSION_FAULT_TEST_BIN := build/session_fault_test
 COMPACTION_TEST_BIN := build/compaction_test
 COMMAND_TEST_BIN := build/command_test
 EXECUTION_TEST_BIN := build/execution_test
+PLAYER_TEST_BIN := build/player_test
 SOURCES := $(wildcard src/*.c src/app/*.c src/core/*.c src/platform/*.c src/presentation/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
@@ -76,6 +77,10 @@ $(EXECUTION_TEST_BIN): tests/execution_test.c src/app/execution.c src/app/comman
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
+$(PLAYER_TEST_BIN): tests/player_test.c src/app/player.c src/app/execution.c src/app/command.c src/app/session.c src/core/model.c src/core/allocation.c src/core/compaction.c src/core/release.c src/core/query.c src/platform/page_region.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
 build/model_fault.o: src/core/model.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
@@ -95,7 +100,7 @@ build/compaction_fault.o: src/core/compaction.c
 $(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o build/compaction_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN) $(COMMAND_TEST_BIN) $(EXECUTION_TEST_BIN)
+test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN) $(COMMAND_TEST_BIN) $(EXECUTION_TEST_BIN) $(PLAYER_TEST_BIN)
 	@./$(BIN) --help >/dev/null
 	@./$(TEST_BIN)
 	@./$(FAILURE_TEST_BIN)
@@ -108,6 +113,7 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@./$(COMPACTION_TEST_BIN)
 	@./$(COMMAND_TEST_BIN)
 	@./$(EXECUTION_TEST_BIN)
+	@./$(PLAYER_TEST_BIN)
 	@sh tests/cli_test.sh
 	@sh tests/run_test.sh
 

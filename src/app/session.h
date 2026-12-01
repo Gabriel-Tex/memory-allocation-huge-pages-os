@@ -54,6 +54,7 @@ model_status session_query_stats(const session *current, query_statistics *stati
 session_status session_read_active(const session *current, int64_t id,
                                    size_t offset, void *buffer, size_t size);
 session_status session_dispose(session *current);
+session_status session_restore(session *current, const model_state *snapshot);
 unsigned char session_pattern_byte(uint64_t id, size_t offset);
 
 #endif
