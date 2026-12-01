@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end`, os mapeamentos normal e HugeTLB e a sessão de dados ativos estão implementados; sucesso do HugeTLB ainda depende de pool externo. Outras opções de compactação, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init`, os mapeamentos normal e HugeTLB e a sessão de dados ativos estão implementados; sucesso do HugeTLB ainda depende de pool externo. `defrag opt`, movimentação física, interfaces e medições seguem planejados. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -87,8 +87,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/allocation.c` | First, Best, Worst e Next Fit implementados sem I/O. |
 | `src/core/release.[ch]` | Implementar liberação por ID ou início do bloco e coalescência; implementado. |
 | `src/core/query.[ch]` | Expor visão de leitura e estatísticas lógicas; implementado. |
-| `src/core/compaction.h` | Declarar resultado e movimentos; `end` implementado, `init` e `opt` planejados. |
-| `src/core/compaction.c` | Calcular layout por corte e publicar `end`; demais opções planejadas. |
+| `src/core/compaction.h` | Declarar resultado e movimentos; `end` e `init` implementados, `opt` planejado. |
+| `src/core/compaction.c` | Calcular layout por corte e publicar `end` e `init`; `opt` planejado. |
 | `src/core/simulator.h` | Expor o tipo opaco do simulador, opções, resultados, estatísticas e funções `simulator_...`. |
 | `src/core/simulator.c` | Preparar e confirmar transições lógicas; executar consultas sem saída textual. |
 | `src/platform/page_region.h` | Criação, leitura, escrita e liberação dos modos normal e HugeTLB implementadas; inspeção planejada. |

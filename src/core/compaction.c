@@ -123,3 +123,8 @@ compaction_result compaction_end(model_state *state)
     }
     return compaction_for_cut(state, occupied_count);
 }
+
+compaction_result compaction_init(model_state *state)
+{
+    return compaction_for_cut(state, 0);
+}

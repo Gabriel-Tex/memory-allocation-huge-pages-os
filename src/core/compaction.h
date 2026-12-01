@@ -18,6 +18,7 @@ typedef struct {
 
 /* O chamador libera movements com compaction_result_dispose, inclusive em erro. */
 compaction_result compaction_end(model_state *state);
+compaction_result compaction_init(model_state *state);
 void compaction_result_dispose(compaction_result *result);
 
 #endif

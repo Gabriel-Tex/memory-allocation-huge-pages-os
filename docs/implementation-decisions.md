@@ -96,3 +96,11 @@ preparados antes de substituir o estado. Cada movimento conta o tamanho do
 bloco cujo início mudou, sem considerar distância. O ponteiro volta a zero
 mesmo quando nenhum bloco se move. A sessão ainda não chama essa transição:
 a movimentação segura dos bytes físicos será adicionada na US-14.
+
+## US-12 — Compactação com buraco no início
+
+`init` usa o mesmo cálculo por corte, com `k=0`: todo o espaço livre fica antes
+dos blocos ocupados, que mantêm a ordem. Somente inícios alterados entram no
+relatório; estados vazios, cheios ou já nesse layout conservam zero movimentos.
+O ponteiro volta a zero em todos os sucessos. A sessão continua sem executar
+compactação até a movimentação física da US-14.

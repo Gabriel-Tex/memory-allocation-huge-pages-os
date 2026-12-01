@@ -119,3 +119,13 @@ zero. Falhas injetadas de alocação ao preparar lista ou relatório preservam
 estado. A suíte passou com `-Werror`, AddressSanitizer e
 UndefinedBehaviorSanitizer (`detect_leaks=0`). A movimentação de conteúdo
 físico permanece na US-14.
+
+## US-12
+
+`make test` verifica o exemplo oficial de 64 B: `defrag init` deixa o buraco
+`@0 +48B`, move ID 1 de `@0` para `@48` e ID 3 de `@18` para `@58`, relatando
+2 blocos e 16 B deslocados. Ordem, tamanhos, IDs e ponteiro são conferidos.
+Nova compactação no mesmo layout informa zero movimentos; memória vazia e
+cheia também permanecem válidas sem buraco de tamanho zero. Falhas injetadas
+nas duas alocações preparatórias preservam o estado. A suíte passou com
+`-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0`).

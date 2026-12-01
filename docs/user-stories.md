@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07 e US-11 concluídas; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07 e US-11–US-12 concluídas; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -182,7 +182,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero `defrag init`, para observar a alternativa que agrupa os ocupados no fim.
 
-**Pré-requisitos:** US-11 para o cálculo compartilhado de destinos. **Estado:** planejada.
+**Pré-requisitos:** US-11 para o cálculo compartilhado de destinos. **Estado:** concluída no núcleo lógico. Evidência em `docs/verification.md`; dados físicos serão movidos na US-14.
 
 **Passos:** 1. Calcular o layout com todos os ocupados à direita. 2. Reusar a contagem de movimentos e validação. 3. Conferir casos de borda.
 
