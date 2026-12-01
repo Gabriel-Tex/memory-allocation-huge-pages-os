@@ -168,3 +168,17 @@ linhas em branco e comentários. Um roteiro válido conserva as linhas dos
 comandos após filtrar comentários; um erro sintático na linha 4 descarta todo
 o roteiro, inclusive comandos anteriores. Um byte NUL no arquivo é rejeitado
 na linha correspondente.
+
+## US-16
+
+`make build/execution_test && ./build/execution_test` passou. O teste despacha
+os sete tipos de comando e todas as políticas de alocação e compactação,
+confere status e linha de erros sem `init`, ID inexistente, tamanho inválido e
+falta de espaço, e executa comandos posteriores ao erro. No exemplo de 64 B,
+`defrag opt` deixa IDs 1 e 3 em `@0` e `@10`, com 16 B ocupados, 48 B livres,
+um buraco e 25% de uso; o byte do ID 3 permanece íntegro. Em uma sequência
+Next Fit de 32 B, cada estado após despacho foi comparado a chamadas diretas
+da sessão, incluindo erro de alocação, liberação e compactação. `show` e
+`stats` não mudam ID ou ponteiro; antes de `init`, não criam mapeamento.
+A suíte completa passou com `-Werror`, AddressSanitizer e
+UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`).

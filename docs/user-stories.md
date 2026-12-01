@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07, US-11 a US-13 e US-15 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07, US-11 a US-13, US-15 e US-16 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -240,7 +240,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário das diferentes interfaces, quero que todas executem os mesmos comandos, para obter resultados idênticos na CLI, no roteiro e no terminal visual.
 
-**Pré-requisitos:** US-10, US-14 e US-15. **Estado:** planejada.
+**Pré-requisitos:** US-10, US-14 e US-15. **Estado:** concluída na API de sessão; apresentação textual pertence às US-17 e US-18. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Despachar comandos tipados ao mesmo simulador. 2. Coordenar estado lógico e região física. 3. Devolver resultados e consultas estruturados.
 

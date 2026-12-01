@@ -8,8 +8,9 @@ no núcleo em `src/core/`.
 Os testes diretos da sessão conferem conteúdo após as três opções, inclusive
 quando origem e destino se sobrepõem.
 O parser aceita os sete comandos do enunciado e valida roteiros inteiros antes
-da execução. O executável ainda oferece apenas `--help`; o despacho e a
-interface textual pertencem às histórias seguintes.
+da execução. `session_execute` despacha comandos tipados à sessão e devolve
+status, linha e resultados das operações ou consultas. O executável ainda
+oferece apenas `--help`; a interface textual pertence às histórias seguintes.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho

@@ -96,7 +96,19 @@ ponteiro. O padrão de cada byte depende de ID e deslocamento, permitindo
 conferir conteúdo após reutilização e futuras compactações. Liberação não
 limpa bytes; a leitura pública exige ID ativo e impede acesso semântico a um
 bloco liberado. Falhas de limpeza conservam a região pendente na sessão para
-nova tentativa. A execução da sessão por comandos textuais virá na US-16.
+nova tentativa. A US-16 despacha comandos já analisados para esta sessão.
+
+## US-16 — Despacho comum
+
+`session_execute` recebe um comando tipado e chama as operações da sessão,
+sem implementar novamente busca de buraco, liberação ou compactação. O
+resultado devolve espécie do comando, linha, status do modelo e da página,
+além do relatório próprio da operação. `show` e `stats` usam consultas da
+sessão que verificam também a coerência entre estado lógico e região; antes de
+`init`, retornam ausência de memória sem criar mapeamento. A visão de `show`
+empresta os blocos até a próxima transição, e as listas de alocação e
+compactação são liberadas pelo chamador. A formatação para a CLI cabe à
+apresentação.
 
 ## US-11 — Compactação com buraco no fim
 

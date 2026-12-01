@@ -3,6 +3,7 @@
 
 #include "core/allocation.h"
 #include "core/compaction.h"
+#include "core/query.h"
 #include "core/release.h"
 #include "platform/page_region.h"
 
@@ -48,6 +49,8 @@ release_result session_release_by_id(session *current, int64_t id);
 release_result session_release_by_address(session *current, int64_t address);
 /* O chamador libera compaction.movements com compaction_result_dispose. */
 session_compaction_result session_compact(session *current, session_compact_option option);
+model_status session_query_show(const session *current, query_view *view);
+model_status session_query_stats(const session *current, query_statistics *statistics);
 session_status session_read_active(const session *current, int64_t id,
                                    size_t offset, void *buffer, size_t size);
 session_status session_dispose(session *current);

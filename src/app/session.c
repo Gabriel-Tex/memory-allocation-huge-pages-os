@@ -236,6 +236,22 @@ session_compaction_result session_compact(session *current, session_compact_opti
     return answer;
 }
 
+model_status session_query_show(const session *current, query_view *view)
+{
+    if (!session_valid(current)) {
+        return MODEL_INVALID_STATE;
+    }
+    return query_show(&current->state, view);
+}
+
+model_status session_query_stats(const session *current, query_statistics *statistics)
+{
+    if (!session_valid(current)) {
+        return MODEL_INVALID_STATE;
+    }
+    return query_stats(&current->state, statistics);
+}
+
 session_status session_read_active(const session *current, int64_t id,
                                    size_t offset, void *buffer, size_t size)
 {
