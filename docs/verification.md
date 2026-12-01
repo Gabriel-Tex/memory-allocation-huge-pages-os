@@ -219,3 +219,13 @@ byte ativo. Outro roteiro cobriu falha de alocação como passo, coalescência,
 `defrag end`, novo `init`, volta e integridade do ID 3 após movimentação. Erro
 sintático na troca de roteiro preservou o passo atual; roteiro vazio ficou em
 zero passos.
+
+## US-20
+
+`make build/visual_test && ./build/visual_test` passou. O renderizador mostrou
+passo zero sem memória, mapa colorido da memória de 32 B com escala `@0..@31`,
+ponteiro Next Fit, buraco escolhido e ordem dos examinados na alocação,
+buraco final após liberação, movimento de `defrag` e falha de alocação. Métricas
+e lista de blocos apareceram no mesmo quadro; deslocar a lista permitiu ver
+bloco e buraco fora do início. Com 20 colunas por 10 linhas, exibiu mensagem
+de terminal pequeno.

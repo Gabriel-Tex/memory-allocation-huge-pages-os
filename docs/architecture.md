@@ -108,8 +108,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/presentation/text.c` | Produzir texto da CLI sem modificar o simulador; implementado. |
 | `src/presentation/cli.h` | Declarar sessão interativa e execução de roteiro; implementado. |
 | `src/presentation/cli.c` | Ler comandos, validar roteiro completo, apresentar resultados e erros com linha; implementado. |
-| `src/presentation/visual.h` | Declarar a interface visual em terminal. |
-| `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e controles; coletar ações do usuário. |
+| `src/presentation/visual.h` | Declarar o renderizador visual; controle interativo planejado. |
+| `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e destaques; controles planejados. |
 | `examples/primeiro-exemplo.cmd` | Reproduzir o exemplo oficial de 64 bytes. |
 | `examples/nextfit.cmd` | Reproduzir o exemplo oficial de 32 bytes e a volta circular. |
 | `examples/defrag.cmd` | Comparar custos e posições das três compactações. |

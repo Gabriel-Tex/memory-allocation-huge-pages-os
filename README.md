@@ -19,6 +19,8 @@ seguintes. Arquivos devem estar em UTF-8.
 O núcleo de navegação visual já conserva resultados e restaura IDs, ponteiro e
 bytes ativos ao voltar. A interface de terminal será ligada nas próximas
 histórias.
+O renderizador visual já mostra mapa proporcional, escala, ponteiro,
+estatísticas e eventos; o controle pelo teclado será integrado na US-21.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho

@@ -177,3 +177,13 @@ prepara nova região, reconstrói somente bytes ativos pelo padrão de ID e
 deslocamento e publica o estado depois de concluída a preparação. Um erro de
 operação fica no histórico como passo sem transição. Troca de roteiro só
 substitui comandos e histórico após validação integral.
+
+## US-20 — Tela visual
+
+O renderizador recebe explicitamente largura, altura e posição inicial da lista.
+O mapa representa toda a memória em largura limitada, com cores por ID e
+buracos distintos; a escala mostra os extremos e o ponteiro Next Fit. A lista
+rolável mantém todos os IDs, endereços e tamanhos acessíveis quando um bloco é
+estreito no mapa. Os resultados estruturados fornecem buraco escolhido,
+rastreio de busca, coalescência, movimentos e mensagens de erro. Um terminal
+menor que 40 por 16 recebe uma orientação em vez de desenho cortado.
