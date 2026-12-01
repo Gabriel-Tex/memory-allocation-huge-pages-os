@@ -79,6 +79,8 @@ teste injeta falhas de `mmap`, `madvise` e `munmap`, inclusive durante a limpeza
 e confirma diagnóstico sem acesso a `MAP_FAILED`. A suíte passou com `-Werror`,
 AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` pela limitação
 do ambiente sob `ptrace`). Não foi impresso rótulo de tamanho de página medido.
+A opção `--pages normal` ainda não foi verificada no executável: a CLI será
+integrada nas histórias de interface.
 
 ## US-09
 
