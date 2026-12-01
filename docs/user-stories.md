@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 concluída; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 e US-02 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -38,7 +38,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário do simulador, quero criar ou reiniciar uma memória de tamanho escolhido, para começar uma sequência de alocações com estado conhecido.
 
-**Pré-requisitos:** US-01. **Estado:** planejada.
+**Pré-requisitos:** US-01. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Definir bloco, estado e invariantes. 2. Implementar `init` e cópia/restauração de estado. 3. Testar limites e falhas sem alteração do estado anterior.
 
