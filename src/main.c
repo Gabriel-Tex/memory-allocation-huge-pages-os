@@ -7,6 +7,7 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         puts("Uso: memory_sim [--pages normal|huge] cli");
+        puts("     memory_sim [--pages normal|huge] run ARQUIVO");
         puts("     memory_sim --help");
         return 0;
     }
@@ -31,6 +32,10 @@ int main(int argc, char **argv)
          (argc == argument + 1 && strcmp(argv[argument], "cli") == 0))) {
         return cli_run_interactive(stdin, stdout, mode);
     }
-    fputs("Uso: memory_sim [--pages normal|huge] cli\n", stderr);
+    if (argc == argument + 2 && strcmp(argv[argument], "run") == 0) {
+        return cli_run_script(argv[argument + 1], stdout, mode);
+    }
+    fputs("Uso: memory_sim [--pages normal|huge] cli\n"
+          "     memory_sim [--pages normal|huge] run ARQUIVO\n", stderr);
     return 2;
 }

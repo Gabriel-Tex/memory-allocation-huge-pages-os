@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-17 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-18 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -268,7 +268,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero executar um arquivo de comandos, para repetir cenários sem digitá-los novamente.
 
-**Pré-requisitos:** US-15–US-17. **Estado:** planejada.
+**Pré-requisitos:** US-15–US-17. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Ler arquivo e diagnosticar erro de acesso ou codificação. 2. Validar sintaxe integralmente. 3. Executar em ordem, exibindo resultados com linha de origem.
 

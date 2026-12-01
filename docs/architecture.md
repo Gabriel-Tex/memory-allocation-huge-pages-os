@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, o despacho e a CLI interativa estão implementados; sucesso do HugeTLB ainda depende de pool externo. Execução de roteiros, visualização e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, o despacho, a CLI interativa e a execução de roteiros estão implementados; sucesso do HugeTLB ainda depende de pool externo. Visualização e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -106,8 +106,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/app/benchmark.c` | Gerar carga determinística, executar ambos os modos e calcular tempos e integridade. |
 | `src/presentation/text.h` | Declarar formatação textual de mapa, estatísticas e resultados; implementado. |
 | `src/presentation/text.c` | Produzir texto da CLI sem modificar o simulador; implementado. |
-| `src/presentation/cli.h` | Declarar sessão interativa implementada; execução de roteiro planejada. |
-| `src/presentation/cli.c` | Ler comandos e apresentar resultados; execução de roteiro planejada. |
+| `src/presentation/cli.h` | Declarar sessão interativa e execução de roteiro; implementado. |
+| `src/presentation/cli.c` | Ler comandos, validar roteiro completo, apresentar resultados e erros com linha; implementado. |
 | `src/presentation/visual.h` | Declarar a interface visual em terminal. |
 | `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e controles; coletar ações do usuário. |
 | `examples/primeiro-exemplo.cmd` | Reproduzir o exemplo oficial de 64 bytes. |

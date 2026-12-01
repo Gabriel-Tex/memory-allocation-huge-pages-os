@@ -156,3 +156,13 @@ mostra prompt apenas quando a entrada é um terminal e mantém a sessão após
 erros de sintaxe ou de operação. O modo de página é escolhido antes do primeiro
 `init`; sem `--pages`, usa região normal. A apresentação usa o resultado
 estruturado da sessão e não recalcula alocações.
+
+## US-18 — Execução de roteiros
+
+`run ARQUIVO` abre o arquivo em modo binário e valida cada linha como UTF-8,
+incluindo a rejeição de NUL, sequências incompletas, formas longas e pontos de
+código inválidos. A lista de comandos só é entregue após leitura e validação
+completas; arquivo ausente, falha de leitura ou erro sintático não iniciam a
+sessão. A execução usa `session_execute` e a mesma apresentação da CLI, com
+prefixo de linha nos erros de operação. Esses erros não interrompem os comandos
+seguintes. `--pages` define o modo para todos os `init` do roteiro.

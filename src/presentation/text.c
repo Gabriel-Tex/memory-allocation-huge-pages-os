@@ -342,6 +342,8 @@ int text_print_parse_error(FILE *output, command_parse_result result)
         return fputs("Erro: opção de defrag desconhecida\n", output) == EOF ? -1 : 0;
     case COMMAND_PARSE_RESOURCE:
         return fputs("Erro: não foi possível preparar os comandos\n", output) == EOF ? -1 : 0;
+    case COMMAND_PARSE_ENCODING:
+        return fputs("Erro: codificação UTF-8 inválida no roteiro\n", output) == EOF ? -1 : 0;
     case COMMAND_PARSE_IO:
         return fputs("Erro: não foi possível ler os comandos\n", output) == EOF ? -1 : 0;
     case COMMAND_PARSE_OK:

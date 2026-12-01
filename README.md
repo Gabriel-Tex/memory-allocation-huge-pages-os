@@ -12,6 +12,10 @@ da execução. `session_execute` despacha comandos tipados à sessão e devolve
 status, linha e resultados das operações ou consultas. A CLI interativa aceita
 `init`, `alloc`, `freeid`, `freeaddr`, `show`, `stats` e `defrag` até EOF; erros de
 comando não encerram a sessão.
+`run ARQUIVO` aceita a mesma sintaxe e executa `show` e `stats`; comentários e
+linhas em branco são ignorados. O arquivo inteiro é validado antes do primeiro
+comando. Erros de operação incluem o número da linha e não impedem os passos
+seguintes. Arquivos devem estar em UTF-8.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho
@@ -31,6 +35,8 @@ make test
 ./build/memory_sim --help
 ./build/memory_sim cli
 ./build/memory_sim --pages normal cli
+./build/memory_sim run caminho/do/roteiro.cmd
+./build/memory_sim --pages huge run caminho/do/roteiro.cmd
 make clean
 ```
 

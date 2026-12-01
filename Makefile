@@ -109,6 +109,7 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@./$(COMMAND_TEST_BIN)
 	@./$(EXECUTION_TEST_BIN)
 	@sh tests/cli_test.sh
+	@sh tests/run_test.sh
 
 clean:
 	rm -rf build

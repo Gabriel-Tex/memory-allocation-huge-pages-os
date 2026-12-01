@@ -193,3 +193,18 @@ falta de espaço, `defrag end`, comando sintaticamente inválido e continuação
 o próximo `stats`. Com ID 10, o identificador apareceu completo e as linhas do
 mapa ficaram limitadas a 66 caracteres, incluindo colchetes. `--pages normal`
 e o modo normal padrão executaram a sessão.
+
+## US-18
+
+`sh tests/run_test.sh` passou. O roteiro oficial Next Fit de 32 B produziu a
+mesma saída em `run` e em `cli`, inclusive `show` e `stats`; o ID 5 ficou em
+`@0 +6B`, com 26 B ocupados, 6 B livres e uso 81,25%. Erros de operação nas
+linhas 1, 4 e 5 foram identificados, e o mapa final mostrou que a execução
+continuou. Erro sintático na linha 4, arquivo ausente, diretório usado como
+roteiro, byte NUL e UTF-8 inválido foram rejeitados sem saída de nenhum comando
+anterior. `--pages normal` usou o
+modo escolhido. Com `HugePages_Total: 0`, `--pages huge run` informou a falta
+de HugeTLB e não criou memória normal implicitamente; o modo desconhecido foi
+rejeitado. A rota de sucesso HugeTLB permanece pendente de pool reservado.
+`make test` passou na compilação padrão e com `-Werror`, AddressSanitizer e
+UndefinedBehaviorSanitizer (`ASAN_OPTIONS=detect_leaks=0`).

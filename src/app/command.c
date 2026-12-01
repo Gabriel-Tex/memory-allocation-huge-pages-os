@@ -118,6 +118,48 @@ void command_script_dispose(command_script *script)
     }
 }
 
+/* Rejeita UTF-8 incompleto, formas longas, substitutos e pontos fora de Unicode. */
+static int command_valid_utf8(const unsigned char *bytes, size_t length)
+{
+    for (size_t i = 0; i < length;) {
+        unsigned char first = bytes[i];
+        if (first == 0) {
+            return 0;
+        }
+        if (first < 0x80) {
+            ++i;
+            continue;
+        }
+        size_t continuation;
+        unsigned char second_min = 0x80;
+        unsigned char second_max = 0xBF;
+        if (first >= 0xC2 && first <= 0xDF) {
+            continuation = 1;
+        } else if (first >= 0xE0 && first <= 0xEF) {
+            continuation = 2;
+            if (first == 0xE0) second_min = 0xA0;
+            if (first == 0xED) second_max = 0x9F;
+        } else if (first >= 0xF0 && first <= 0xF4) {
+            continuation = 3;
+            if (first == 0xF0) second_min = 0x90;
+            if (first == 0xF4) second_max = 0x8F;
+        } else {
+            return 0;
+        }
+        if (continuation > length - i - 1 ||
+            bytes[i + 1] < second_min || bytes[i + 1] > second_max) {
+            return 0;
+        }
+        for (size_t j = 2; j <= continuation; ++j) {
+            if (bytes[i + j] < 0x80 || bytes[i + j] > 0xBF) {
+                return 0;
+            }
+        }
+        i += continuation + 1;
+    }
+    return 1;
+}
+
 command_parse_result command_parse_line(const char *line, size_t line_number, command *out)
 {
     command_parse_result answer = {.status = COMMAND_PARSE_RESOURCE,
@@ -221,8 +263,9 @@ command_parse_result command_load_script(FILE *input, command_script *out)
             }
             break;
         }
-        if (number == SIZE_MAX || memchr(line, '\0', (size_t)length) != NULL) {
-            answer.status = COMMAND_PARSE_RANGE;
+        if (number == SIZE_MAX ||
+            !command_valid_utf8((const unsigned char *)line, (size_t)length)) {
+            answer.status = number == SIZE_MAX ? COMMAND_PARSE_RANGE : COMMAND_PARSE_ENCODING;
             answer.line_number = number == SIZE_MAX ? number : number + 1;
             break;
         }

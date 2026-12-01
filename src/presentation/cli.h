@@ -6,5 +6,6 @@
 #include <stdio.h>
 
 int cli_run_interactive(FILE *input, FILE *output, page_mode mode);
+int cli_run_script(const char *path, FILE *output, page_mode mode);
 
 #endif

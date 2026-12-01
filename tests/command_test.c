@@ -87,7 +87,7 @@ static void test_script(void)
     assert(fwrite("init 64\nshow\0\nstats\n", 1, 20, input) == 20);
     rewind(input);
     result = command_load_script(input, &script);
-    assert(result.status == COMMAND_PARSE_RANGE && result.line_number == 2);
+    assert(result.status == COMMAND_PARSE_ENCODING && result.line_number == 2);
     fclose(input);
 }
 

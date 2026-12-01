@@ -6,6 +6,7 @@
 #include "text.h"
 
 #include <stdint.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -69,6 +70,61 @@ int cli_run_interactive(FILE *input, FILE *output, page_mode mode)
         }
         exit_status = 1;
     }
+    if (fflush(output) == EOF) {
+        exit_status = 1;
+    }
+    return exit_status;
+}
+
+int cli_run_script(const char *path, FILE *output, page_mode mode)
+{
+    if (path == NULL || output == NULL ||
+        (mode != PAGE_MODE_NORMAL && mode != PAGE_MODE_HUGE)) {
+        return 1;
+    }
+    FILE *input = fopen(path, "rb");
+    if (input == NULL) {
+        fprintf(output, "Erro: não foi possível ler o roteiro '%s': %s\n",
+                path, strerror(errno));
+        return 1;
+    }
+    command_script script = {0};
+    command_parse_result parsed = command_load_script(input, &script);
+    int read_errno = errno;
+    int close_status = fclose(input);
+    if (parsed.status != COMMAND_PARSE_OK || close_status == EOF) {
+        if (parsed.status == COMMAND_PARSE_IO) {
+            fprintf(output, "Erro: não foi possível ler o roteiro '%s': %s\n",
+                    path, strerror(read_errno != 0 ? read_errno : EIO));
+        } else if (parsed.status != COMMAND_PARSE_OK) {
+            text_print_parse_error(output, parsed);
+        } else {
+            fprintf(output, "Erro: não foi possível concluir a leitura do roteiro '%s'\n", path);
+            command_script_dispose(&script);
+        }
+        return 1;
+    }
+    session current = {.mode = mode};
+    int exit_status = 0;
+    for (size_t i = 0; i < script.count; ++i) {
+        session_execution_result result = session_execute(&current, &script.items[i]);
+        int printed = text_print_execution(output, &result, &current, 1);
+        session_execution_result_dispose(&result);
+        if (printed != 0) {
+            exit_status = 1;
+            break;
+        }
+    }
+    session_status disposed = session_dispose(&current);
+    if (disposed.page.status != PAGE_OK) {
+        char message[256];
+        int count = text_page_message(disposed.page, mode, message, sizeof(message));
+        if (count >= 0 && (size_t)count < sizeof(message)) {
+            fprintf(output, "%s\n", message);
+        }
+        exit_status = 1;
+    }
+    command_script_dispose(&script);
     if (fflush(output) == EOF) {
         exit_status = 1;
     }
