@@ -1,5 +1,21 @@
 # Verificação
 
+## US-23
+
+Em 01/12/2026, `make test` e a compilação completa com `-Werror` passaram.
+No `benchmark_test`, quatro posições em passos de 4 KiB receberam cinco
+passagens, totalizando 20 escritas; os
+bytes fora do passo ficaram intactos. `./build/memory_sim bench` executou a
+carga completa com C17, `-O2 -Wall -Wextra -Wpedantic` no Linux
+7.0.0-42-generic, Intel Core i5-7200U. Em 212 MiB lógicos/mapeados,
+271.360.000 escritas por repetição deram 4,282070741 s, 4,031929361 s e
+4,126384889 s no modo normal; mediana 4,126384889 s, página observada de
+4 KiB, resumo FNV-1a `172339bc00c22325` e integridade integral confirmada.
+`HugePages_Total` e `HugePages_Free` eram zero; a execução saiu com status 1,
+informou HugeTLB indisponível e não imprimiu tempo ou ganho para esse modo.
+Sucesso HugeTLB, equivalência dos dados e comparação de tempos seguem
+pendentes de pool externo de pelo menos 106 páginas livres de 2 MiB.
+
 ## US-22
 
 Em 01/12/2026, `make build/page_inspection_test && ./build/page_inspection_test`

@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros, a visualização em terminal e a inspeção das páginas estão implementados; sucesso do HugeTLB ainda depende de pool externo. A medição segue planejada. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros, a visualização em terminal, a inspeção das páginas e a medição estão implementados; sucesso do HugeTLB ainda depende de pool externo. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -61,7 +61,7 @@ A conferência do mapeamento identifica a região em `/proc/self/smaps` e verifi
 
 ## 5. Comandos e apresentação
 
-A interface implementada é `memory_sim [--pages normal|huge] cli`, `memory_sim [--pages normal|huge] run ARQUIVO` e `memory_sim [--pages normal|huge] visual [ARQUIVO]`; o padrão é `normal`. `memory_sim bench [--repetitions N]` permanece planejado. O parser aceita um comando por linha, linhas vazias e comentários iniciados por `#`; identifica número da linha e valida a sintaxe do roteiro inteiro antes da execução. Erros de execução são apresentados no passo correspondente e permitem continuar. `show` e `stats` são executados na CLI e ignorados na contagem de passos visuais, porque o mapa e as métricas permanecem visíveis.
+A interface implementada é `memory_sim [--pages normal|huge] cli`, `memory_sim [--pages normal|huge] run ARQUIVO`, `memory_sim [--pages normal|huge] visual [ARQUIVO]` e `memory_sim bench`; o padrão é `normal` para as interfaces da sessão. O parser aceita um comando por linha, linhas vazias e comentários iniciados por `#`; identifica número da linha e valida a sintaxe do roteiro inteiro antes da execução. Erros de execução são apresentados no passo correspondente e permitem continuar. `show` e `stats` são executados na CLI e ignorados na contagem de passos visuais, porque o mapa e as métricas permanecem visíveis.
 
 O terminal visual recebe um roteiro na inicialização ou por escolha de caminho na própria interface. Mostra passo atual e total, comando, mensagem, estatísticas, mapa proporcional da memória inteira, escala de endereços, ponteiro Next Fit e buracos examinados e escolhido. Destaca o bloco alocado ou liberado, os buracos unidos e cada bloco movido pelo `defrag`. Cada bloco ativo recebe cor derivada do ID e rótulo legível; buracos têm representação distinta. Uma lista rolável mantém ID, início e tamanho acessíveis quando o mapa for estreito. O terminal usa sequências ANSI e recursos POSIX de entrada/temporização, sem biblioteca gráfica. Se não houver terminal interativo, `visual` informa a limitação e a CLI continua disponível.
 
@@ -94,8 +94,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/platform/page_region.h` | Declarar criação, leitura, escrita, movimentação e liberação dos modos normal e HugeTLB. |
 | `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo e `memmove` nos dois modos. |
 | `src/platform/page_inspection.[ch]` | Inspecionar o VMA efetivo em `smaps` e diagnosticar evidência ausente ou incompatível; implementado. |
-| `src/platform/clock.h` | Declarar leitura de tempo monotônico e diferença de duração. |
-| `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro. |
+| `src/platform/clock.h` | Declarar leitura de tempo monotônico e diferença de duração; implementado. |
+| `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro; implementado. |
 | `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe; implementado. |
 | `src/app/command.c` | Analisar linha e validar roteiro inteiro antes da execução; implementado. |
 | `src/app/session.h` | Expor `init`, alocação, liberação, compactação e consultas com modo fixo; implementado. |
@@ -103,8 +103,9 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/app/execution.[ch]` | Despachar comandos tipados à sessão e devolver resultados estruturados com linha e status; implementado. |
 | `src/app/player.h` | Expor carregamento, avanço, volta, reinício e estado do reprodutor; implementado. |
 | `src/app/player.c` | Manter passos e resultados e restaurar estado e conteúdo; implementado. |
-| `src/app/benchmark.h` | Declarar parâmetros e relatório da comparação. |
-| `src/app/benchmark.c` | Gerar carga determinística, executar ambos os modos e calcular tempos e integridade. |
+| `src/app/benchmark.h` | Declarar carga fixa e relatório da comparação; implementado. |
+| `src/app/benchmark.c` | Gerar carga determinística, executar ambos os modos e calcular tempos e integridade; implementado. |
+| `src/presentation/benchmark.[ch]` | Imprimir tempos, condições de máquina, integridade e diagnóstico; implementado. |
 | `src/presentation/text.h` | Declarar formatação textual de mapa, estatísticas e resultados; implementado. |
 | `src/presentation/text.c` | Produzir texto da CLI sem modificar o simulador; implementado. |
 | `src/presentation/cli.h` | Declarar sessão interativa e execução de roteiro; implementado. |
@@ -120,13 +121,13 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `tests/player_test.c` | Verificar roteiro, limites, volta, reinício e restauração exata. |
 | `tests/page_region_test.c` | Verificar modos de mapeamento e diagnóstico de HugeTLB indisponível. |
 | `tests/cli_test.sh` | Conferir exemplos oficiais e comportamento observável da CLI. |
-| `tests/benchmark_test.sh` | Conferir identidade da carga, relatório e recusa de comparação não validada. |
+| `tests/benchmark_test.c` | Conferir carga pequena, ordem, acessos e relógio; implementado. A execução completa é registrada em `verification.md`. |
 
 `context/` permanece intacto. Os demais arquivos previstos serão criados somente quando a implementação correspondente for solicitada. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
 
-## 7. Plano de medição e aceite
+## 7. Medição e aceite
 
-O modo `bench` partirá de uma sessão com `init` e um bloco ativo cobrindo 212 MiB, nas duas versões. A carga reproduzirá o padrão de `hugetest.c`: 5.000 passagens, escrevendo a cada 4 KiB o valor determinado pelo número da passagem e pelo índice da posição. São 54.272 escritas por passagem e 271.360.000 por repetição; o acesso será feito de modo que o compilador não elimine as escritas. O padrão é fixo, sem geração aleatória. O teste medirá **tempo de acesso à região de dados do simulador**, não tempo de análise de comandos ou de desenho do terminal. Por padrão, executará três repetições por modo, alternando a ordem normal/HugeTLB. Informará tamanho lógico e mapeado, tamanho de página observado, passagens, acessos, tempos individuais, mediana e resumo de integridade; o resumo deve coincidir entre os modos. Inicialização, alocação do bloco, preparo dos mapeamentos, materialização das páginas e validação em `smaps` ficam fora do intervalo cronometrado. A quantidade e a ordem dos acessos cronometrados são idênticas. Assim, o teste permanece ligado à implementação do simulador e compara o custo de percorrer sua região física sob os dois tipos de página.
+O modo `bench` parte de uma sessão com `init` e um bloco ativo cobrindo 212 MiB, nas duas versões. A carga reproduz o padrão de `hugetest.c`: 5.000 passagens, escrevendo a cada 4 KiB o valor determinado pelo número da passagem e pelo índice da posição. São 54.272 escritas por passagem e 271.360.000 por repetição; o acesso é feito de modo que o compilador não elimine as escritas. O padrão é fixo, sem geração aleatória. O teste mede **tempo de acesso à região de dados do simulador**, não tempo de análise de comandos ou de desenho do terminal. Por padrão, executa três repetições por modo, alternando a ordem normal/HugeTLB. Informa tamanho lógico e mapeado, tamanho de página observado, passagens, acessos, tempos individuais, mediana e resumo de integridade; o resumo deve coincidir entre os modos. Inicialização, alocação do bloco, preparo dos mapeamentos, materialização das páginas e validação em `smaps` ficam fora do intervalo cronometrado. A quantidade e a ordem dos acessos cronometrados são idênticas. Assim, o teste permanece ligado à implementação do simulador e compara o custo de percorrer sua região física sob os dois tipos de página.
 
 A medição registra tamanho de página observado, kernel, CPU e condições relevantes. Se não houver páginas HugeTLB suficientes, a execução informa a causa e não calcula uma melhoria fictícia. Uma região de 212 MiB requer 106 páginas HugeTLB de 2 MiB; o comentário de `hugetest.c` que sugere reservar 800 páginas é apenas um exemplo de configuração, não requisito do programa. Na inspeção deste ambiente, `/proc/meminfo` informou `HugePages_Total: 0` e `Hugepagesize: 2048 kB`; portanto, a medição HugeTLB depende de reserva externa antes da apresentação. A documentação de uso futura explicará como consultar e preparar esse pool, sem alterar a configuração do sistema como efeito do programa. Não se presume que HugeTLB será mais rápido em todas as cargas; qualquer afirmação de ganho dependerá das medições registradas.
 

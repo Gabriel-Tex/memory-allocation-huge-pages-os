@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-22 concluídas; US-09, US-10 e US-14 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-21 concluídas; US-09, US-10, US-14, US-22 e US-23 implementadas, com verificação de sucesso em HugeTLB pendente; as demais histórias permanecem planejadas. A medição normal da US-23 está registrada em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -328,7 +328,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero comprovar o tipo de página da região medida, para não apresentar uma comparação incorreta.
 
-**Pré-requisitos:** US-08 e US-09. **Estado:** concluída para a inspeção e os diagnósticos; sucesso HugeTLB depende de pool externo. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-08 e US-09. **Estado:** implementada; confirmação real HugeTLB depende de pool externo. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Localizar o mapeamento do simulador em `/proc/self/smaps`. 2. Verificar tamanho de página e indicadores `ht`/`nh`. 3. Distinguir indisponibilidade de resultado válido.
 
@@ -342,7 +342,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero executar o mesmo teste nas duas versões e ver seus tempos, para apresentar uma comparação verificável.
 
-**Pré-requisitos:** US-10, US-16 e US-22. **Estado:** planejada.
+**Pré-requisitos:** US-10, US-16 e US-22. **Estado:** implementada; sucesso e equivalência HugeTLB pendentes de pool externo. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Inicializar e alocar um bloco de 212 MiB em cada modo. 2. Fora da medição, materializar páginas e verificar mapeamentos. 3. Medir três repetições padrão da carga de 5.000 passagens com escrita a cada 4 KiB e alternar a ordem dos modos.
 

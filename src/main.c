@@ -1,4 +1,5 @@
 #include "presentation/cli.h"
+#include "presentation/benchmark.h"
 #include "presentation/visual.h"
 
 #include <stdio.h>
@@ -10,6 +11,7 @@ int main(int argc, char **argv)
         puts("Uso: memory_sim [--pages normal|huge] cli");
         puts("     memory_sim [--pages normal|huge] run ARQUIVO");
         puts("     memory_sim [--pages normal|huge] visual [ARQUIVO]");
+        puts("     memory_sim bench");
         puts("     memory_sim --help");
         return 0;
     }
@@ -41,8 +43,15 @@ int main(int argc, char **argv)
         strcmp(argv[argument], "visual") == 0) {
         return visual_run(argc == argument + 2 ? argv[argument + 1] : NULL, mode);
     }
+    if (argc == argument + 1 && argument == 1 && strcmp(argv[argument], "bench") == 0) {
+        benchmark_report report;
+        int status = benchmark_run(&report);
+        benchmark_print(stdout, &report);
+        return status == 0 && report.equivalent ? 0 : 1;
+    }
     fputs("Uso: memory_sim [--pages normal|huge] cli\n"
           "     memory_sim [--pages normal|huge] run ARQUIVO\n"
-          "     memory_sim [--pages normal|huge] visual [ARQUIVO]\n", stderr);
+          "     memory_sim [--pages normal|huge] visual [ARQUIVO]\n"
+          "     memory_sim bench\n", stderr);
     return 2;
 }

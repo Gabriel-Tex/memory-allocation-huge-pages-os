@@ -1,5 +1,16 @@
 # Decisões de implementação
 
+## US-23 — Medição
+
+`bench` cria sessões normais e HugeTLB de 212 MiB, aloca um único bloco em
+cada uma e confere os mapeamentos antes do relógio. Cada repetição faz 5.000
+passagens em passos de 4 KiB, com escrita `volatile` do byte `(passagem +
+índice)`; o preparo e o resumo FNV-1a de todos os bytes ficam fora do tempo.
+Três repetições alternam a ordem dos modos. O relatório imprime tempos,
+mediana, tamanho mapeado, página observada, kernel, CPU e pool. Sem HugeTLB,
+mede a base normal e informa que a comparação não foi validada; não calcula
+ganho. A CLI retorna status diferente de zero nessa condição.
+
 ## US-22 — Inspeção das páginas
 
 `page_region_inspect` procura em `/proc/self/smaps` o VMA que contém toda a

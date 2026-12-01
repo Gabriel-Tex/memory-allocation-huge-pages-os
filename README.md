@@ -36,6 +36,16 @@ pool, registra a indisponibilidade sem fabricar resultado.
 página do kernel e da MMU, além de `nh` no modo normal ou `ht` no HugeTLB.
 Ausência de dados ou divergência bloqueia uma comparação de desempenho.
 
+`./build/memory_sim bench` mede a mesma região do simulador nos dois modos:
+212 MiB, três repetições de 5.000 passagens e escrita a cada 4 KiB. O relatório
+inclui tempos, mediana, tamanho mapeado, página observada, integridade, kernel,
+CPU e estado do pool. A carga e a ordem são fixas. Sem HugeTLB disponível,
+mostra somente os tempos normais, explica a causa e sai com status 1. Para a
+apresentação, prepare **externamente** pelo menos 106 páginas HugeTLB livres
+de 2 MiB (212 MiB no total), confirme `HugePages_Free` e execute `bench`; o
+programa não configura `nr_hugepages`. As medições variam conforme a máquina
+e a carga; o programa só anuncia ganho após comparar dados equivalentes.
+
 ```sh
 make
 make test
@@ -45,6 +55,7 @@ make test
 ./build/memory_sim run caminho/do/roteiro.cmd
 ./build/memory_sim --pages huge run caminho/do/roteiro.cmd
 ./build/memory_sim visual caminho/do/roteiro.cmd
+./build/memory_sim bench
 make clean
 ```
 
