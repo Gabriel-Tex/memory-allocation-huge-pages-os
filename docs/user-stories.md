@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08 concluídas; US-09 implementada, com sucesso HugeTLB pendente de verificação em ambiente com pool; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08 concluídas; US-09 e US-10 implementadas, com sucesso HugeTLB e equivalência física pendentes de verificação em ambiente com pool; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -152,7 +152,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero que blocos ativos tenham bytes reais na região mapeada, para que o uso de Huge Pages não seja apenas uma etiqueta sobre metadados.
 
-**Pré-requisitos:** US-03, US-04, US-08 e US-09. **Estado:** planejada.
+**Pré-requisitos:** US-03, US-04, US-08 e US-09. **Estado:** implementada; equivalência física entre modos pendente por falta de páginas HugeTLB. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Integrar a região à sessão. 2. Inicializar cada novo bloco com padrão determinístico de ID e deslocamento. 3. Confirmar o estado lógico somente após a preparação física bem-sucedida.
 

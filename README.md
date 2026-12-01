@@ -11,8 +11,12 @@ As regiões de dados normal e HugeTLB estão disponíveis em
 lógico. A normal solicita ausência de THP; a HugeTLB exige páginas explícitas
 de 2 MiB e falha sem trocar de modo quando não há reserva. Consulte
 `HugePages_Total`, `HugePages_Free` e `Hugepagesize` em `/proc/meminfo` antes de
-testar o modo HugeTLB. A reserva do pool é uma preparação externa. A integração
-dessas regiões com as operações do simulador pertence à US-10.
+testar o modo HugeTLB. A reserva do pool é uma preparação externa. A sessão em
+`src/app/session.[ch]` integra os mapeamentos às operações: cada bloco alocado
+recebe bytes reais determinísticos; leitura de bloco liberado é rejeitada.
+`init` prepara estado e região novos antes de substituir os antigos. `make test`
+executa a comparação entre modos quando há páginas HugeTLB disponíveis; sem
+pool, registra a indisponibilidade sem fabricar resultado.
 
 ```sh
 make

@@ -91,3 +91,17 @@ A suíte passou com `-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer.
 Sucesso com pool, equivalência entre modos e confirmação por `smaps` ainda não
 foram observados neste ambiente; a história permanece pendente de verificação
 com páginas HugeTLB disponíveis.
+
+## US-10
+
+`make test` verifica na sessão normal bytes determinísticos de blocos ativos,
+ausência de escrita além do bloco concedido, leitura rejeitada depois de
+`free`, sobrescrita completa da área reutilizada e reinicialização de estado
+e região. Falhas injetadas de `mmap`, `madvise`, `munmap`, alocação dinâmica e
+escrita física preservam estado e dados ativos; escrita parcial em área ainda
+livre é sobrescrita integralmente na tentativa seguinte. A sessão conserva
+mapeamentos cuja limpeza falha e tenta liberá-los na próxima operação ou saída.
+O teste condicional de equivalência entre modos executou apenas a variante
+normal: `HugePages_Total: 0` impediu criar a região HugeTLB. A história
+permanece pendente dessa verificação. A suíte passou com `-Werror`,
+AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` sob `ptrace`).

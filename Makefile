@@ -11,7 +11,9 @@ NEXT_TEST_BIN := build/next_fit_test
 QUERY_TEST_BIN := build/query_test
 PAGE_TEST_BIN := build/page_region_test
 PAGE_FAULT_TEST_BIN := build/page_region_fault_test
-SOURCES := $(wildcard src/*.c src/core/*.c src/platform/*.c src/presentation/*.c)
+SESSION_TEST_BIN := build/session_test
+SESSION_FAULT_TEST_BIN := build/session_fault_test
+SOURCES := $(wildcard src/*.c src/app/*.c src/core/*.c src/platform/*.c src/presentation/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
@@ -48,6 +50,17 @@ build/page_region_fault.o: src/platform/page_region.c
 $(PAGE_FAULT_TEST_BIN): tests/page_region_fault_test.c build/page_region_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
+$(SESSION_TEST_BIN): tests/session_test.c src/app/session.c src/core/model.c src/core/allocation.c src/core/release.c src/core/query.c src/platform/page_region.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+build/session_fault.o: src/app/session.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dpage_region_write=session_test_write -c -o $@ $<
+
+$(SESSION_FAULT_TEST_BIN): tests/session_fault_test.c build/session_fault.o build/model_fault.o build/allocation_fault.o build/release_fault.o build/page_region_fault.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
 build/model_fault.o: src/core/model.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
@@ -63,7 +76,7 @@ build/release_fault.o: src/core/release.c
 $(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN)
+test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN)
 	@./$(BIN) --help >/dev/null
 	@./$(TEST_BIN)
 	@./$(FAILURE_TEST_BIN)
@@ -71,6 +84,8 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@./$(QUERY_TEST_BIN)
 	@./$(PAGE_TEST_BIN)
 	@./$(PAGE_FAULT_TEST_BIN)
+	@./$(SESSION_TEST_BIN)
+	@./$(SESSION_FAULT_TEST_BIN)
 
 clean:
 	rm -rf build

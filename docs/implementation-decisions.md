@@ -75,3 +75,15 @@ para esse valor; endereços lógicos continuam em bytes. O retorno de `mmap`
 é conferido antes de qualquer acesso. `ENOMEM`, falta de permissão e falta de
 suporte recebem diagnóstico específico; não existe alternativa automática com
 páginas normais. A observação do tipo de página efetivo será feita na US-22.
+
+## US-10 — Sessão e dados ativos
+
+A sessão mantém um estado lógico e uma região mapeada no modo escolhido no
+início. `init` prepara ambos como candidatos e só substitui os anteriores
+depois de confirmar o novo mapeamento e liberar o antigo. A alocação opera
+numa cópia do estado e escreve no buraco concedido antes de publicar ID e
+ponteiro. O padrão de cada byte depende de ID e deslocamento, permitindo
+conferir conteúdo após reutilização e futuras compactações. Liberação não
+limpa bytes; a leitura pública exige ID ativo e impede acesso semântico a um
+bloco liberado. Falhas de limpeza conservam a região pendente na sessão para
+nova tentativa. A execução da sessão por comandos textuais virá na US-16.

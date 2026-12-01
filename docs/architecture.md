@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico e os mapeamentos normal e HugeTLB estão implementados; sucesso do HugeTLB ainda depende de pool externo. Sessão, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico, os mapeamentos normal e HugeTLB e a sessão de dados ativos estão implementados; sucesso do HugeTLB ainda depende de pool externo. Interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -69,7 +69,7 @@ Controles: avançar, voltar, reiniciar, reproduzir, pausar, escolher roteiro e s
 
 ## 6. Estrutura prevista e função de cada arquivo
 
-Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, `src/core/model.[ch]`, `src/core/allocation.[ch]`, `src/core/release.[ch]`, `src/core/query.[ch]`, `src/presentation/text.[ch]` e os testes de núcleo; os demais permanecem previstos. `tests/model_failure_test.c` injeta falhas de alocação somente no binário de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
+Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, os módulos atuais de `src/core/`, `src/platform/page_region.[ch]`, `src/app/session.[ch]`, `src/presentation/text.[ch]` e os testes correspondentes; os demais permanecem previstos. Os testes de falha injetam erros somente nos binários de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
 
 | Caminho | Função |
 | --- | --- |
@@ -97,8 +97,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro. |
 | `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe. |
 | `src/app/command.c` | Analisar linha e roteiro inteiro na sintaxe compartilhada. |
-| `src/app/session.h` | Expor execução de comandos e resultado da sessão. |
-| `src/app/session.c` | Coordenar candidato lógico, alteração física e confirmação da operação. |
+| `src/app/session.h` | Expor `init`, alocação, liberação e leitura ativa com modo fixo; despacho de comandos planejado. |
+| `src/app/session.c` | Coordenar candidato lógico, dados físicos e publicação; implementado para operações do núcleo atual. |
 | `src/app/player.h` | Expor carregamento, avanço, volta, reinício e estado do reprodutor. |
 | `src/app/player.c` | Manter passos e resultados, restaurar estado e conteúdo e controlar a reprodução. |
 | `src/app/benchmark.h` | Declarar parâmetros e relatório da comparação. |
