@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** todas as histórias estão planejadas. Ainda não há implementação, testes executados ou medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 concluída; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -24,7 +24,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero compilar um executável C no Linux por um comando conhecido, para desenvolver e testar os módulos de forma reproduzível.
 
-**Pré-requisitos:** nenhum. **Estado:** planejada.
+**Pré-requisitos:** nenhum. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Preparar `Makefile`, entrada mínima e diretórios previstos. 2. Compilar em C17 com avisos habilitados e alvos de teste e limpeza. 3. Configurar `.gitignore` sem excluir material de entrega.
 
