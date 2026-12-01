@@ -107,3 +107,15 @@ O teste condicional de equivalência entre modos executou apenas a variante
 normal: `HugePages_Total: 0` impediu criar a região HugeTLB. A história
 permanece pendente dessa verificação. A suíte passou com `-Werror`,
 AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` sob `ptrace`).
+
+## US-11
+
+`make test` executa `build/compaction_test`. No exemplo oficial de 64 B,
+`defrag end` move apenas ID 3 de `@18` para `@10`, com 1 bloco e 6 B
+deslocados; o buraco final é `@16 +48B`, ID seguinte permanece 4 e ponteiro
+volta a zero. `freeaddr 18` é rejeitado e `freeaddr 10` libera o bloco movido.
+Memória vazia, cheia e já compacta não geram movimento ou buraco de tamanho
+zero. Falhas injetadas de alocação ao preparar lista ou relatório preservam
+estado. A suíte passou com `-Werror`, AddressSanitizer e
+UndefinedBehaviorSanitizer (`detect_leaks=0`). A movimentação de conteúdo
+físico permanece na US-14.

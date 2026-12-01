@@ -87,3 +87,12 @@ conferir conteúdo após reutilização e futuras compactações. Liberação n�
 limpa bytes; a leitura pública exige ID ativo e impede acesso semântico a um
 bloco liberado. Falhas de limpeza conservam a região pendente na sessão para
 nova tentativa. A execução da sessão por comandos textuais virá na US-16.
+
+## US-11 — Compactação com buraco no fim
+
+O núcleo calcula o layout para um corte entre blocos ocupados; `end` usa o
+corte após o último. A lista candidata e o relatório de movimentos são
+preparados antes de substituir o estado. Cada movimento conta o tamanho do
+bloco cujo início mudou, sem considerar distância. O ponteiro volta a zero
+mesmo quando nenhum bloco se move. A sessão ainda não chama essa transição:
+a movimentação segura dos bytes físicos será adicionada na US-14.

@@ -1,5 +1,6 @@
 #include "core/allocation.h"
 #include "core/release.h"
+#include "core/compaction.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -63,8 +64,31 @@ int main(void)
     assert(state.next_fit_cursor == 8 && model_validate(&state));
     allocation_result_dispose(&result);
     fail_after = -1;
+    assert(model_init(&state, 64) == MODEL_OK);
+    result = allocation_first_fit(&state, 10);
+    assert(result.status == MODEL_OK);
+    allocation_result_dispose(&result);
+    result = allocation_first_fit(&state, 8);
+    assert(result.status == MODEL_OK);
+    allocation_result_dispose(&result);
+    result = allocation_first_fit(&state, 6);
+    assert(result.status == MODEL_OK);
+    allocation_result_dispose(&result);
+    assert(release_by_id(&state, 2).status == MODEL_OK);
+    fail_after = 0;
+    compaction_result compacted = compaction_end(&state);
+    assert(compacted.status == MODEL_RESOURCE_ERROR);
+    compaction_result_dispose(&compacted);
+    fail_after = 1;
+    compacted = compaction_end(&state);
+    assert(compacted.status == MODEL_RESOURCE_ERROR);
+    compaction_result_dispose(&compacted);
+    fail_after = -1;
+    assert(state.next_id == 4 && state.next_fit_cursor == 24);
+    assert(state.blocks[1].id == 0 && state.blocks[2].id == 3);
+    assert(state.blocks[2].start == 18 && model_validate(&state));
     model_dispose(&snapshot);
     model_dispose(&state);
-    puts("US-02/03/04/06: falhas de preparação preservam o estado");
+    puts("US-02/03/04/06/11: falhas de preparação preservam o estado");
     return 0;
 }

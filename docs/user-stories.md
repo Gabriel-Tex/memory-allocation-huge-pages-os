@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07 concluídas; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07 e US-11 concluídas; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -168,7 +168,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero `defrag end`, para reunir os blocos ocupados no início e eliminar buracos intermediários.
 
-**Pré-requisitos:** US-04. **Estado:** planejada.
+**Pré-requisitos:** US-04. **Estado:** concluída no núcleo lógico. Evidência em `docs/verification.md`; dados físicos serão movidos na US-14.
 
 **Passos:** 1. Calcular destinos em ordem de endereço. 2. Preservar ID, tamanho e ordem. 3. Relatar movimentos e zerar ponteiro.
 
