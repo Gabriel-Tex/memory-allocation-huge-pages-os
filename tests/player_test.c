@@ -1,4 +1,5 @@
 #include "app/player.h"
+#include "platform/page_inspection.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -94,10 +95,83 @@ static void test_failure_defrag_and_replacement(void)
     assert(player_dispose(&current).model_status == MODEL_OK);
 }
 
+static void check_equivalent_players(const player *normal, const player *huge)
+{
+    const model_state *left = &normal->current.state;
+    const model_state *right = &huge->current.state;
+    assert(normal->step_index == huge->step_index);
+    assert(left->total_size == right->total_size);
+    assert(left->block_count == right->block_count);
+    assert(left->next_id == right->next_id);
+    assert(left->next_fit_cursor == right->next_fit_cursor);
+    for (size_t i = 0; i < left->block_count; ++i) {
+        assert(left->blocks[i].start == right->blocks[i].start);
+        assert(left->blocks[i].size == right->blocks[i].size);
+        assert(left->blocks[i].id == right->blocks[i].id);
+        if (left->blocks[i].id == 0) continue;
+        for (size_t offset = 0; offset < left->blocks[i].size; ++offset) {
+            unsigned char first = 0, second = 0;
+            int64_t id = (int64_t)left->blocks[i].id;
+            session_status normal_read = session_read_active(&normal->current, id, offset,
+                                                              &first, 1);
+            session_status huge_read = session_read_active(&huge->current, id, offset,
+                                                            &second, 1);
+            assert(normal_read.model_status == MODEL_OK && normal_read.page.status == PAGE_OK);
+            assert(huge_read.model_status == MODEL_OK && huge_read.page.status == PAGE_OK);
+            assert(first == second && first == session_pattern_byte((uint64_t)id, offset));
+        }
+    }
+}
+
+static void test_huge_history_when_available(void)
+{
+    page_region probe = {0};
+    page_result mapping = page_region_create(&probe, 1, PAGE_MODE_HUGE);
+    if (mapping.status != PAGE_OK) {
+        assert(mapping.status == PAGE_MAPPING_ERROR);
+        puts("US-28: histórico HugeTLB pendente de pool reservado");
+        return;
+    }
+    assert(page_region_inspect(&probe).status == PAGE_INSPECT_OK);
+    assert(page_region_destroy(&probe).status == PAGE_OK);
+    const char *script = "init 32\nalloc 8 next\nalloc 8 next\nalloc 8 next\n"
+                         "freeid 1\nalloc 4 next\nalloc 6 next\ndefrag opt\n";
+    player normal, huge;
+    player_init(&normal, PAGE_MODE_NORMAL);
+    player_init(&huge, PAGE_MODE_HUGE);
+    FILE *file = script_file(script);
+    assert(player_load_script(&normal, file).status == COMMAND_PARSE_OK);
+    assert(fclose(file) == 0);
+    file = script_file(script);
+    assert(player_load_script(&huge, file).status == COMMAND_PARSE_OK);
+    assert(fclose(file) == 0);
+    for (size_t i = 0; i < 8; ++i) {
+        assert(player_advance(&normal).status == PLAYER_OK);
+        assert(player_advance(&huge).status == PLAYER_OK);
+        assert(player_current_result(&normal)->status == MODEL_OK);
+        assert(player_current_result(&huge)->status == MODEL_OK);
+        check_equivalent_players(&normal, &huge);
+    }
+    assert(normal.current.state.next_fit_cursor == 0);
+    assert(player_back(&normal).status == PLAYER_OK);
+    assert(player_back(&huge).status == PLAYER_OK);
+    check_equivalent_players(&normal, &huge);
+    assert(player_advance(&normal).status == PLAYER_OK);
+    assert(player_advance(&huge).status == PLAYER_OK);
+    check_equivalent_players(&normal, &huge);
+    assert(player_restart(&normal).status == PLAYER_OK);
+    assert(player_restart(&huge).status == PLAYER_OK);
+    check_equivalent_players(&normal, &huge);
+    assert(player_dispose(&normal).model_status == MODEL_OK);
+    assert(player_dispose(&huge).model_status == MODEL_OK);
+    puts("US-28: histórico, compactação e dados equivalentes nos dois modos");
+}
+
 int main(void)
 {
     test_next_fit_history();
     test_failure_defrag_and_replacement();
+    test_huge_history_when_available();
     puts("US-19: histórico, volta, reinício e dados ativos válidos");
     return 0;
 }

@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 a US-27 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-28 segue planejada. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 a US-27 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. A US-28 tem roteiro e teste preparados, mas seu aceite depende de pool HugeTLB e apresentação conjunta. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -416,7 +416,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como equipe, queremos apresentar o teste normal e HugeTLB junto com o primeiro trabalho, com tempos reais, código disponível e uma explicação fiel do resultado observado.
 
-**Pré-requisitos:** US-09, US-10, US-14, US-22 a US-27 e disponibilidade externa de páginas HugeTLB. **Estado:** planejada; depende de ambiente de apresentação e do primeiro trabalho, que está fora deste repositório.
+**Pré-requisitos:** US-09, US-10, US-14, US-22 a US-27 e disponibilidade externa de páginas HugeTLB. **Estado:** preparação implementada; aceite pendente de ambiente com pool HugeTLB e apresentação conjunta. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Preparar externamente um ambiente com pelo menos 106 páginas HugeTLB de 2 MiB livres para a carga atual. 2. Executar os roteiros e o benchmark em ambos os modos, registrando páginas observadas, integridade, tempos individuais e mediana. 3. Ensaiar a execução conjunta com o primeiro trabalho e manter o código acessível para explicação.
 

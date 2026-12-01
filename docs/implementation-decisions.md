@@ -1,5 +1,18 @@
 # Decisões de implementação
 
+## US-28 — Verificação da apresentação
+
+`scripts/presentation.sh` interrompe a demonstração quando o pool não tem
+106 páginas de 2 MiB livres após descontar páginas já reservadas. Com o
+pool pronto, exige o teste de histórico e dados ativos em HugeTLB, a
+equivalência de todos os roteiros e o sucesso do benchmark antes de aceitar
+a comparação. O teste de Player exercita Next Fit, compactação `opt`, volta,
+avanço e reinício nos modos normal e HugeTLB; quando o mapeamento real não
+está disponível, informa a pendência. O script não reserva páginas, não
+executa o primeiro trabalho e não transforma a medição normal em resultado
+HugeTLB. O primeiro trabalho permanece no ZIP de contexto e deve ser
+apresentado como projeto separado.
+
 ## US-27 — Sincronização do teste visual
 
 O teste anterior procurava um trecho de texto no fluxo bruto do

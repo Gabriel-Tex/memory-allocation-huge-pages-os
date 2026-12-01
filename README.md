@@ -52,6 +52,23 @@ de 2 MiB (212 MiB no total), confirme `Hugepagesize: 2048 kB` e
 programa não configura `nr_hugepages`. As medições variam conforme a máquina
 e a carga; o programa só anuncia ganho após comparar dados equivalentes.
 
+Para ensaiar a apresentação em uma máquina já preparada, execute
+`./scripts/presentation.sh`. O roteiro exige pelo menos 106 páginas HugeTLB
+de 2 MiB livres e não reservadas por outros processos. Ele executa a suíte,
+confirma histórico e dados nos dois modos, compara a saída dos roteiros e só
+então imprime o benchmark com os dois tempos. Se o pool estiver indisponível,
+ele sai com erro antes da medição. Para guardar a evidência, use
+`./scripts/presentation.sh > /tmp/so-yuri-apresentacao.txt 2>&1` e examine o
+arquivo produzido. Registre no documento de verificação os tempos e a página
+observada **da máquina usada na apresentação**; a execução normal deste
+repositório não substitui a validação HugeTLB.
+
+O primeiro trabalho está preservado em
+`context/trabalho-01-da-parte-pratica.zip`. Extraia-o em um diretório separado,
+compile-o conforme o README contido no arquivo e apresente-o junto com este
+simulador. Encerre sua execução antes do benchmark para não adicionar carga
+concorrente. O roteiro acima verifica somente o segundo trabalho.
+
 Roteiros de demonstração em `examples/`:
 
 - `primeiro-exemplo.cmd`: mapa oficial de 64 B e uso de 25%.

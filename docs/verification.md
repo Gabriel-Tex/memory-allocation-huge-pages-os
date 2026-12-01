@@ -1,5 +1,25 @@
 # Verificação
 
+## US-28 — Preparação executada; aceite externo pendente
+
+`make test` passou após a inclusão do teste condicional de histórico normal
+e HugeTLB. Como `HugePages_Total: 0`, `HugePages_Free: 0`,
+`HugePages_Rsvd: 0` e `Hugepagesize: 2048 kB`, o teste informou que a rota
+HugeTLB continua pendente. `sh scripts/presentation.sh` saiu com status 1
+antes da medição, indicando a necessidade de 106 páginas livres e não
+reservadas; não alterou o pool. `./build/memory_sim bench` executou no Linux
+7.0.0-42-generic, Intel Core i5-7200U, com 212 MiB e 271.360.000 escritas
+por repetição. Os tempos normais foram 6,642376661 s, 6,643400036 s e
+6,284916623 s (mediana 6,642376661 s); `smaps` confirmou 4 KiB e `nh`,
+e o resumo de dados foi `172339bc00c22325`. O modo HugeTLB informou
+indisponibilidade; não há tempo nem ganho medidos para ele.
+
+O ZIP do primeiro trabalho foi extraído em `/tmp` e `make` gerou os binários
+`service`, `analyst` e `client` em cópia temporária, sem modificar `context/`.
+Sua execução conjunta com a demonstração e a verificação HugeTLB real
+dependem do ambiente de apresentação. A US-28 e as histórias dependentes
+de sucesso HugeTLB permanecem pendentes de aceite.
+
 ## US-27
 
 O antigo `wait_text` em `tests/visual_control_test.py` retornava ao encontrar

@@ -121,6 +121,7 @@ Os caminhos abaixo existem no repositório. Os testes de falha injetam erros som
 | `tests/cli_test.sh` | Conferir exemplos oficiais e comportamento observável da CLI. |
 | `tests/benchmark_test.c` | Conferir carga pequena, ordem, acessos e relógio; implementado. A execução completa é registrada em `verification.md`. |
 | `tests/examples_test.py` | Conferir os exemplos na CLI, nos roteiros e no terminal visual; implementado. |
+| `scripts/presentation.sh` | Exigir pool HugeTLB disponível, confirmar equivalência e executar o benchmark sem alterar a configuração do kernel. |
 
 `context/` permanece intacto. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
 

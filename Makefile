@@ -89,7 +89,7 @@ $(EXECUTION_TEST_BIN): tests/execution_test.c src/app/execution.c src/app/comman
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(PLAYER_TEST_BIN): tests/player_test.c src/app/player.c src/app/execution.c src/app/command.c src/app/session.c src/core/model.c src/core/allocation.c src/core/compaction.c src/core/release.c src/core/query.c src/platform/page_region.c
+$(PLAYER_TEST_BIN): tests/player_test.c src/app/player.c src/app/execution.c src/app/command.c src/app/session.c src/core/model.c src/core/allocation.c src/core/compaction.c src/core/release.c src/core/query.c src/platform/page_region.c src/platform/page_inspection.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
