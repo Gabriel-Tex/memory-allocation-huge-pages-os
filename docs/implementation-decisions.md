@@ -1,5 +1,16 @@
 # Decisões de implementação
 
+## US-24 — Roteiros de referência
+
+Os três exemplos oficiais de 64 B, Next Fit e compactação foram copiados do
+simulador teórico para `examples/`. `compare.cmd` conserva o roteiro original;
+as variantes `compare-best.cmd`, `compare-worst.cmd` e `compare-next.cmd`
+trocam somente a política da alocação de 4 B após o mesmo preparo. O teste
+confere essa única diferença, as saídas de `run` e `cli`, e a reprodução de
+todos os arquivos no terminal visual. O sinal de redimensionamento é zerado
+antes de desenhar a tela, para não perder uma alteração recebida durante o
+desenho.
+
 ## US-23 — Medição
 
 `bench` cria sessões normais e HugeTLB de 212 MiB, aloca um único bloco em

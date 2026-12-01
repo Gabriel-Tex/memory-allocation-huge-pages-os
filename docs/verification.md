@@ -1,5 +1,19 @@
 # Verificação
 
+## US-24
+
+Em 01/12/2026, `python3 tests/examples_test.py` e `make test` passaram. Os
+sete roteiros entregues foram executados por `run`, por `cli` e em
+pseudoterminal no modo `visual`. O exemplo de 64 B terminou com IDs 1 e 3 em
+`@0` e `@10`, 16 B ocupados e 25,00% de uso. Next Fit terminou com ID 4 em
+`@24`, ID 5 em `@0`, 26 B ocupados, dois buracos, maior buraco 4 B e 81,25%
+de uso. O roteiro de compactação mostrou custos `16/6/6` B e os destinos
+oficiais. Com o mesmo preparo, a alocação do ID 9 de 4 B escolheu `@0`
+(First), `@36` (Best), `@22` (Worst) e `@12` (Next). `HugePages_Total: 0`
+impediu observar equivalência dos roteiros no modo HugeTLB; o teste registrou
+essa pendência. A suíte também passou após a correção da perda eventual de
+`SIGWINCH` durante o desenho do terminal.
+
 ## US-23
 
 Em 01/12/2026, `make test` e a compilação completa com `-Werror` passaram.

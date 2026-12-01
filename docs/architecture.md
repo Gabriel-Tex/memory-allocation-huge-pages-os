@@ -112,16 +112,17 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/presentation/cli.c` | Ler comandos, validar roteiro completo, apresentar resultados e erros com linha; implementado. |
 | `src/presentation/visual.h` | Declarar renderizador e execução interativa; implementado. |
 | `src/presentation/visual.c` | Desenhar mapa, escala, detalhes e destaques; controlar reprodução e entrada do usuário; implementado. |
-| `examples/primeiro-exemplo.cmd` | Reproduzir o exemplo oficial de 64 bytes. |
-| `examples/nextfit.cmd` | Reproduzir o exemplo oficial de 32 bytes e a volta circular. |
-| `examples/defrag.cmd` | Comparar custos e posições das três compactações. |
-| `examples/compare.cmd` | Partir do mesmo arranjo de buracos para comparar escolhas dos quatro algoritmos. |
+| `examples/primeiro-exemplo.cmd` | Reproduzir o exemplo oficial de 64 bytes; implementado. |
+| `examples/nextfit.cmd` | Reproduzir o exemplo oficial de 32 bytes e a volta circular; implementado. |
+| `examples/defrag.cmd` | Comparar custos e posições das três compactações; implementado. |
+| `examples/compare*.cmd` | Comparar as quatro políticas mudando uma alocação após o mesmo preparo; implementado. |
 | `tests/core_test.c` | Verificar invariantes, algoritmos, métricas e compactação. |
 | `tests/session_test.c` | Verificar parser, comandos, erros e consistência entre lógica e bytes. |
 | `tests/player_test.c` | Verificar roteiro, limites, volta, reinício e restauração exata. |
 | `tests/page_region_test.c` | Verificar modos de mapeamento e diagnóstico de HugeTLB indisponível. |
 | `tests/cli_test.sh` | Conferir exemplos oficiais e comportamento observável da CLI. |
 | `tests/benchmark_test.c` | Conferir carga pequena, ordem, acessos e relógio; implementado. A execução completa é registrada em `verification.md`. |
+| `tests/examples_test.py` | Conferir os exemplos na CLI, nos roteiros e no terminal visual; implementado. |
 
 `context/` permanece intacto. Os demais arquivos previstos serão criados somente quando a implementação correspondente for solicitada. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
 

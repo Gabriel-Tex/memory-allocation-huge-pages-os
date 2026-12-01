@@ -46,6 +46,19 @@ de 2 MiB (212 MiB no total), confirme `HugePages_Free` e execute `bench`; o
 programa não configura `nr_hugepages`. As medições variam conforme a máquina
 e a carga; o programa só anuncia ganho após comparar dados equivalentes.
 
+Roteiros de demonstração em `examples/`:
+
+- `primeiro-exemplo.cmd`: mapa oficial de 64 B e uso de 25%.
+- `nextfit.cmd`: volta circular em 32 B e uso de 81,25%.
+- `defrag.cmd`: compara `init`, `end` e `opt` no estado oficial.
+- `compare.cmd` e `compare-best.cmd`, `compare-worst.cmd`, `compare-next.cmd`:
+  o mesmo preparo com uma alocação de 4 B nas quatro políticas.
+
+Execute, por exemplo, `./build/memory_sim run examples/nextfit.cmd` ou
+`./build/memory_sim visual examples/nextfit.cmd`. Os arquivos também podem
+ser enviados à CLI por entrada padrão. `make test` confere os roteiros nas
+três interfaces; sem pool HugeTLB, registra a equivalência física pendente.
+
 ```sh
 make
 make test

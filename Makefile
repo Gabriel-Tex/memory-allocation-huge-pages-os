@@ -144,6 +144,7 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@sh tests/cli_test.sh
 	@sh tests/run_test.sh
 	@python3 tests/visual_control_test.py
+	@python3 tests/examples_test.py
 
 clean:
 	rm -rf build

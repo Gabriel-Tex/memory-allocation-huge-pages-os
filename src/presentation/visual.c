@@ -270,6 +270,7 @@ int visual_run(const char *initial_path, page_mode mode)
     int playing = 0;
     int status = 0;
     for (;;) {
+        visual_resized = 0;
         size_t columns = 0, rows = 0;
         if (visual_size(&columns, &rows) != 0 ||
             fputs("\033[2J\033[H", stdout) == EOF ||
@@ -283,7 +284,6 @@ int visual_run(const char *initial_path, page_mode mode)
             break;
         }
         notice[0] = '\0';
-        visual_resized = 0;
         int timeout = -1;
         if (playing) {
             long double now = 0;
@@ -298,6 +298,7 @@ int visual_run(const char *initial_path, page_mode mode)
                 if ((long double)timeout < remaining) ++timeout;
             }
         }
+        if (visual_resized) continue;
         struct pollfd input = {.fd = STDIN_FILENO, .events = POLLIN};
         int ready = poll(&input, 1, timeout);
         if (ready < 0) {
