@@ -15,3 +15,11 @@ substituir a anterior; `model_copy` permite cópia independente para restauraç�
 `model_validate` confere cobertura, continuidade, IDs e ausência de buracos
 adjacentes. A API recebe tamanho `int64_t`; a validação textual de números fora
 dessa faixa ficará no parser da US-15.
+
+## US-03 — First Fit
+
+`allocation_first_fit` percorre blocos por endereço, registra os buracos
+examinados e prepara uma lista nova antes de publicar ID e ponteiro. O resultado
+estruturado guarda o buraco escolhido e as métricas da falha. O módulo de
+apresentação formata a mensagem prescrita sem colocar texto no núcleo. A lista
+de buracos do resultado pertence ao chamador e deve ser liberada.

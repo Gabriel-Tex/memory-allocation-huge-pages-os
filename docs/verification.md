@@ -15,3 +15,16 @@ binário é ignorado; README, PDF de contexto e caminho de teste não são.
 negativo e rejeição de estados com lacuna ou ponteiro fora dos limites.
 `build/model_failure_test` substitui `malloc` apenas no binário de teste e
 confirma que falhas de preparação de `init` e de cópia não publicam estado.
+
+## US-03
+
+`make test` verifica a sequência oficial parcial de 64 bytes: IDs 1 e 2 em
+`@0` e `@10`, buraco `@18 +46B` e ponteiro `@18`. Verifica encaixe exato,
+memória cheia, busca que ignora buraco pequeno, ordem do rastreio, erro por
+fragmentação com 12 bytes livres e maior buraco de 4, mensagem literal e
+preservação de ID e ponteiro. O teste de falhas força erro ao preparar tanto
+o rastreio quanto a lista candidata, sem publicar transição.
+
+A compilação com `-Werror` e os testes com AddressSanitizer e
+UndefinedBehaviorSanitizer passaram. LeakSanitizer não funciona neste ambiente
+sob `ptrace`; a execução usou `ASAN_OPTIONS=detect_leaks=0`.

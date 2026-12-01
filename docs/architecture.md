@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima e o estado lógico com `init` estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init` e First Fit estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -69,7 +69,7 @@ Controles: avançar, voltar, reiniciar, reproduzir, pausar, escolher roteiro e s
 
 ## 6. Estrutura prevista e função de cada arquivo
 
-Os caminhos abaixo são **previstos**, não arquivos existentes. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos serão prefixados pelo módulo; funções, variáveis e campos usarão `snake_case`, e constantes usarão `UPPER_SNAKE_CASE`.
+Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, `src/core/model.[ch]`, `src/core/allocation.[ch]`, `src/presentation/text.[ch]` e `tests/core_test.c`; os demais permanecem previstos. O teste adicional `tests/model_failure_test.c` injeta falhas de alocação somente no binário de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
 
 | Caminho | Função |
 | --- | --- |
@@ -118,7 +118,7 @@ Os caminhos abaixo são **previstos**, não arquivos existentes. Cada `.h` decla
 | `tests/cli_test.sh` | Conferir exemplos oficiais e comportamento observável da CLI. |
 | `tests/benchmark_test.sh` | Conferir identidade da carga, relatório e recusa de comparação não validada. |
 
-`context/` permanece intacto. Os arquivos de documentação e teste previstos serão criados somente quando a implementação correspondente for solicitada. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
+`context/` permanece intacto. Os demais arquivos previstos serão criados somente quando a implementação correspondente for solicitada. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
 
 ## 7. Plano de medição e aceite
 

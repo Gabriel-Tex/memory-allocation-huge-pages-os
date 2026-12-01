@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 e US-02 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01, US-02 e US-03 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -52,7 +52,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero alocar pelo primeiro buraco suficiente, para observar divisão de buracos e identidade dos blocos.
 
-**Pré-requisitos:** US-02. **Estado:** planejada.
+**Pré-requisitos:** US-02. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Selecionar o primeiro buraco em ordem de endereço. 2. Criar bloco ocupado e eventual sobra. 3. Produzir resultado com buracos examinados e validar a transição.
 

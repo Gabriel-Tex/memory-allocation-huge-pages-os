@@ -1,7 +1,8 @@
 # Simulador de alocação de memória
 
-Projeto em C17 para Linux. A base de compilação e o estado lógico estão prontos;
-as operações do simulador e os modos de página serão incorporados por etapas.
+Projeto em C17 para Linux. A base de compilação, `init` e First Fit estão
+implementados no núcleo em `src/core/`. O executável ainda oferece apenas
+`--help`; os comandos interativos pertencem às histórias de CLI posteriores.
 
 ```sh
 make
@@ -11,5 +12,5 @@ make clean
 ```
 
 `CC`, `CPPFLAGS`, `CFLAGS`, `LDFLAGS` e `LDLIBS` podem ser ajustados na chamada
-do Make. O alvo `test` verifica a entrada mínima e o estado lógico por testes
-diretos em C.
+do Make. O alvo `test` verifica a entrada mínima e exercita `init` e First Fit
+por testes diretos em C, incluindo falhas de alocação simuladas.

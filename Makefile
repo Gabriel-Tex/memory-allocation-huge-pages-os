@@ -7,7 +7,7 @@ LDLIBS ?=
 BIN := build/memory_sim
 TEST_BIN := build/core_test
 FAILURE_TEST_BIN := build/model_failure_test
-SOURCES := $(wildcard src/*.c src/core/*.c)
+SOURCES := $(wildcard src/*.c src/core/*.c src/presentation/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
@@ -19,9 +19,9 @@ $(BIN): $(OBJECTS)
 
 build/%.o: src/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -MMD -MP -c -o $@ $<
 
-$(TEST_BIN): tests/core_test.c src/core/model.c
+$(TEST_BIN): tests/core_test.c src/core/model.c src/core/allocation.c src/presentation/text.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
@@ -29,7 +29,11 @@ build/model_fault.o: src/core/model.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
 
-$(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o
+build/allocation_fault.o: src/core/allocation.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
+
+$(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 test: all $(TEST_BIN) $(FAILURE_TEST_BIN)
