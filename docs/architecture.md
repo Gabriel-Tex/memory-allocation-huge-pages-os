@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros e a visualização em terminal estão implementados; sucesso do HugeTLB ainda depende de pool externo. Inspeção das páginas e medição seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros, a visualização em terminal e a inspeção das páginas estão implementados; sucesso do HugeTLB ainda depende de pool externo. A medição segue planejada. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -91,8 +91,9 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/compaction.c` | Avaliar cortes e publicar `end`, `init` e `opt`; implementado. |
 | `src/core/simulator.h` | Expor o tipo opaco do simulador, opções, resultados, estatísticas e funções `simulator_...`. |
 | `src/core/simulator.c` | Preparar e confirmar transições lógicas; executar consultas sem saída textual. |
-| `src/platform/page_region.h` | Criação, leitura, escrita, movimentação e liberação dos modos normal e HugeTLB implementadas; inspeção planejada. |
-| `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo e `memmove` nos dois modos; inspeção planejada. |
+| `src/platform/page_region.h` | Declarar criação, leitura, escrita, movimentação e liberação dos modos normal e HugeTLB. |
+| `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo e `memmove` nos dois modos. |
+| `src/platform/page_inspection.[ch]` | Inspecionar o VMA efetivo em `smaps` e diagnosticar evidência ausente ou incompatível; implementado. |
 | `src/platform/clock.h` | Declarar leitura de tempo monotônico e diferença de duração. |
 | `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro. |
 | `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe; implementado. |

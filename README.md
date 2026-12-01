@@ -32,6 +32,9 @@ recebe bytes reais determinísticos; leitura de bloco liberado é rejeitada.
 `init` prepara estado e região novos antes de substituir os antigos. `make test`
 executa a comparação entre modos quando há páginas HugeTLB disponíveis; sem
 pool, registra a indisponibilidade sem fabricar resultado.
+`page_region_inspect` confere a região real em `/proc/self/smaps`: tamanho de
+página do kernel e da MMU, além de `nh` no modo normal ou `ht` no HugeTLB.
+Ausência de dados ou divergência bloqueia uma comparação de desempenho.
 
 ```sh
 make

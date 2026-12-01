@@ -1,5 +1,14 @@
 # Decisões de implementação
 
+## US-22 — Inspeção das páginas
+
+`page_region_inspect` procura em `/proc/self/smaps` o VMA que contém toda a
+região mapeada. Exige `KernelPageSize` e `MMUPageSize` de 4 KiB com `nh` para
+normal ou 2 MiB com `ht` para HugeTLB. O tamanho solicitado a `mmap` não é
+usado como prova. A função devolve causa distinta para falha de leitura,
+ausência do VMA, campos incompletos e incompatibilidade; o parser aceita um
+fluxo fornecido pelo teste para verificar esses caminhos sem alterar o kernel.
+
 ## US-01 — Base de construção
 
 O Makefile usa regras por padrão e dependências geradas pelo compilador. Aceita

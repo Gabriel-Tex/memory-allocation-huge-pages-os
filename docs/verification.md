@@ -1,5 +1,14 @@
 # Verificação
 
+## US-22
+
+Em 01/12/2026, `make build/page_inspection_test && ./build/page_inspection_test`
+e `make test` passaram. O teste confirmou o mapeamento normal real de 5001 B com páginas de
+4 KiB e `nh`, e conferiu registros sintéticos de HugeTLB 2 MiB com `ht`,
+incompatibilidade, campos incompletos e VMA ausente. A tentativa real de
+HugeTLB falhou com `ENOMEM` (errno 12); não foi declarado tamanho observado
+para essa região. Nenhuma configuração do pool foi alterada.
+
 ## US-01
 
 Em 30/11/2026, no Linux, `make`, `make test`, `./build/memory_sim --help`

@@ -11,6 +11,7 @@ NEXT_TEST_BIN := build/next_fit_test
 QUERY_TEST_BIN := build/query_test
 PAGE_TEST_BIN := build/page_region_test
 PAGE_FAULT_TEST_BIN := build/page_region_fault_test
+PAGE_INSPECTION_TEST_BIN := build/page_inspection_test
 SESSION_TEST_BIN := build/session_test
 SESSION_FAULT_TEST_BIN := build/session_fault_test
 COMPACTION_TEST_BIN := build/compaction_test
@@ -54,6 +55,10 @@ build/page_region_fault.o: src/platform/page_region.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmmap=page_test_mmap -Dmadvise=page_test_madvise -Dmunmap=page_test_munmap -c -o $@ $<
 
 $(PAGE_FAULT_TEST_BIN): tests/page_region_fault_test.c build/page_region_fault.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+$(PAGE_INSPECTION_TEST_BIN): tests/page_inspection_test.c src/platform/page_inspection.c src/platform/page_region.c
+	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(SESSION_TEST_BIN): tests/session_test.c src/app/session.c src/core/model.c src/core/allocation.c src/core/compaction.c src/core/release.c src/core/query.c src/platform/page_region.c
@@ -113,7 +118,7 @@ build/compaction_fault.o: src/core/compaction.c
 $(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o build/compaction_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN) $(COMMAND_TEST_BIN) $(EXECUTION_TEST_BIN) $(PLAYER_TEST_BIN) $(PLAYER_FAULT_TEST_BIN) $(VISUAL_TEST_BIN)
+test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(PAGE_INSPECTION_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN) $(COMMAND_TEST_BIN) $(EXECUTION_TEST_BIN) $(PLAYER_TEST_BIN) $(PLAYER_FAULT_TEST_BIN) $(VISUAL_TEST_BIN)
 	@./$(BIN) --help >/dev/null
 	@./$(TEST_BIN)
 	@./$(FAILURE_TEST_BIN)
@@ -121,6 +126,7 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@./$(QUERY_TEST_BIN)
 	@./$(PAGE_TEST_BIN)
 	@./$(PAGE_FAULT_TEST_BIN)
+	@./$(PAGE_INSPECTION_TEST_BIN)
 	@./$(SESSION_TEST_BIN)
 	@./$(SESSION_FAULT_TEST_BIN)
 	@./$(COMPACTION_TEST_BIN)
