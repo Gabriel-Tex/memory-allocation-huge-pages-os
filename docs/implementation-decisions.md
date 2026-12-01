@@ -104,3 +104,11 @@ dos blocos ocupados, que mantêm a ordem. Somente inícios alterados entram no
 relatório; estados vazios, cheios ou já nesse layout conservam zero movimentos.
 O ponteiro volta a zero em todos os sucessos. A sessão continua sem executar
 compactação até a movimentação física da US-14.
+
+## US-13 — Corte de menor custo
+
+`opt` avalia os cortes de zero ao número de blocos ativos. Para cada corte,
+soma o tamanho dos blocos cujo início mudaria, independentemente da distância.
+Os cortes são visitados em ordem crescente; em custo igual, o último mantém
+o maior `k`. A lista de destino e o relatório são preparados apenas para o
+corte vencedor, antes da publicação do estado.

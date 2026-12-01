@@ -87,6 +87,14 @@ int main(void)
     compacted = compaction_init(&state);
     assert(compacted.status == MODEL_RESOURCE_ERROR);
     compaction_result_dispose(&compacted);
+    fail_after = 0;
+    compacted = compaction_opt(&state);
+    assert(compacted.status == MODEL_RESOURCE_ERROR);
+    compaction_result_dispose(&compacted);
+    fail_after = 1;
+    compacted = compaction_opt(&state);
+    assert(compacted.status == MODEL_RESOURCE_ERROR);
+    compaction_result_dispose(&compacted);
     fail_after = 1;
     compacted = compaction_init(&state);
     assert(compacted.status == MODEL_RESOURCE_ERROR);
@@ -97,6 +105,6 @@ int main(void)
     assert(state.blocks[2].start == 18 && model_validate(&state));
     model_dispose(&snapshot);
     model_dispose(&state);
-    puts("US-02/03/04/06/11/12: falhas de preparação preservam o estado");
+    puts("US-02/03/04/06/11/12/13: falhas de preparação preservam o estado");
     return 0;
 }

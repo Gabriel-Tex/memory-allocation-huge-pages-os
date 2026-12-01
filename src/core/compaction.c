@@ -128,3 +128,60 @@ compaction_result compaction_init(model_state *state)
 {
     return compaction_for_cut(state, 0);
 }
+
+compaction_result compaction_opt(model_state *state)
+{
+    if (state == NULL || !model_validate(state) || !model_is_initialized(state)) {
+        return compaction_for_cut(state, 0);
+    }
+    size_t occupied_count = 0;
+    size_t occupied_size = 0;
+    for (size_t i = 0; i < state->block_count; ++i) {
+        if (state->blocks[i].id != 0) {
+            ++occupied_count;
+            occupied_size += state->blocks[i].size;
+        }
+    }
+    size_t free_size = state->total_size - occupied_size;
+    size_t best_cost = SIZE_MAX;
+    size_t best_cut = 0;
+    size_t prefix_size = 0;
+    size_t next_occupied = 0;
+    for (size_t cut = 0; cut <= occupied_count; ++cut) {
+        size_t left_cursor = 0;
+        size_t right_cursor = prefix_size + free_size;
+        size_t occupied_index = 0;
+        size_t cost = 0;
+        for (size_t i = 0; i < state->block_count; ++i) {
+            model_block block = state->blocks[i];
+            if (block.id == 0) {
+                continue;
+            }
+            size_t destination;
+            if (occupied_index < cut) {
+                destination = left_cursor;
+                left_cursor += block.size;
+            } else {
+                destination = right_cursor;
+                right_cursor += block.size;
+            }
+            if (destination != block.start) {
+                cost += block.size;
+            }
+            ++occupied_index;
+        }
+        /* Cortes crescentes fazem o empate escolher o maior k. */
+        if (cost <= best_cost) {
+            best_cost = cost;
+            best_cut = cut;
+        }
+        if (cut < occupied_count) {
+            while (state->blocks[next_occupied].id == 0) {
+                ++next_occupied;
+            }
+            prefix_size += state->blocks[next_occupied].size;
+            ++next_occupied;
+        }
+    }
+    return compaction_for_cut(state, best_cut);
+}

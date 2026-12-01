@@ -129,3 +129,12 @@ Nova compactação no mesmo layout informa zero movimentos; memória vazia e
 cheia também permanecem válidas sem buraco de tamanho zero. Falhas injetadas
 nas duas alocações preparatórias preservam o estado. A suíte passou com
 `-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0`).
+
+## US-13
+
+`make test` verifica que o exemplo oficial de 64 B escolhe `k=2`, move ID 3
+de `@18` para `@10` e relata 1 bloco e 6 B, vencendo o empate com `k=1`.
+Com um único buraco intermediário, `opt` escolhe `k=1` com custo zero e sem
+movimento. Memória vazia escolhe `k=0`; memória cheia desempata pelo maior
+`k`, sem criar buraco. Ponteiro, IDs, destinos e invariantes são conferidos.
+Falhas injetadas nas alocações preparatórias não publicam transição.

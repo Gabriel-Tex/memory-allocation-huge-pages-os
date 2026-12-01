@@ -144,12 +144,72 @@ static void test_init_edges(void)
     model_dispose(&state);
 }
 
+static void test_opt_official_example(void)
+{
+    model_state state = {0};
+    assert(model_init(&state, 64) == MODEL_OK);
+    allocate_first(&state, 10);
+    allocate_first(&state, 8);
+    allocate_first(&state, 6);
+    assert(release_by_id(&state, 2).status == MODEL_OK);
+    compaction_result result = compaction_opt(&state);
+    assert(result.status == MODEL_OK && result.cut == 2);
+    assert(result.moved_count == 1 && result.moved_bytes == 6);
+    assert(result.movements[0].origin.id == 3 && result.movements[0].origin.start == 18);
+    assert(result.movements[0].destination.start == 10);
+    assert(state.blocks[0].id == 1 && state.blocks[1].id == 3);
+    assert(state.blocks[2].id == 0 && state.blocks[2].start == 16);
+    assert(state.next_id == 4 && state.next_fit_cursor == 0 && model_validate(&state));
+    compaction_result_dispose(&result);
+    model_dispose(&state);
+}
+
+static void test_opt_middle_hole_and_edges(void)
+{
+    model_state state = {0};
+    compaction_result result = compaction_opt(&state);
+    assert(result.status == MODEL_NOT_INITIALIZED);
+    compaction_result_dispose(&result);
+    assert(model_init(&state, 32) == MODEL_OK);
+    allocate_first(&state, 8);
+    allocate_first(&state, 8);
+    allocate_first(&state, 8);
+    allocate_first(&state, 8);
+    assert(release_by_id(&state, 2).status == MODEL_OK);
+    assert(state.next_fit_cursor == 32);
+    result = compaction_opt(&state);
+    assert(result.status == MODEL_OK && result.cut == 1);
+    assert(result.moved_count == 0 && result.moved_bytes == 0);
+    assert(state.blocks[0].id == 1 && state.blocks[0].start == 0);
+    assert(state.blocks[1].id == 0 && state.blocks[1].start == 8 && state.blocks[1].size == 8);
+    assert(state.blocks[2].id == 3 && state.blocks[2].start == 16);
+    assert(state.blocks[3].id == 4 && state.blocks[3].start == 24);
+    assert(state.next_fit_cursor == 0 && model_validate(&state));
+    compaction_result_dispose(&result);
+
+    assert(model_init(&state, 32) == MODEL_OK);
+    result = compaction_opt(&state);
+    assert(result.status == MODEL_OK && result.cut == 0);
+    assert(result.moved_count == 0 && state.block_count == 1);
+    compaction_result_dispose(&result);
+    allocate_first(&state, 8);
+    allocate_first(&state, 24);
+    result = compaction_opt(&state);
+    assert(result.status == MODEL_OK && result.cut == 2);
+    assert(result.moved_count == 0 && state.block_count == 2);
+    assert(state.next_fit_cursor == 0 && model_validate(&state));
+    compaction_result_dispose(&result);
+    model_dispose(&state);
+}
+
 int main(void)
 {
     test_end_official_example();
     test_end_edges();
     test_init_official_example();
     test_init_edges();
-    puts("US-11/12: defrag end e init válidos");
+    test_opt_official_example();
+    test_opt_middle_hole_and_edges();
+    puts("US-11/12/13: compactações lógicas válidas");
     return 0;
 }

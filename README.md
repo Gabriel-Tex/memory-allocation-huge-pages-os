@@ -3,7 +3,7 @@
 Projeto em C17 para Linux. A base de compilação, `init`, First/Best/Worst/Next Fit,
 liberação por ID ou endereço, mapa lógico e estatísticas estão implementados
 no núcleo em `src/core/`.
-`defrag end` e `defrag init` também estão implementados no núcleo lógico, com
+`defrag end`, `defrag init` e `defrag opt` estão implementados no núcleo lógico, com
 relatório de blocos movidos e bytes deslocados. A movimentação dos bytes na
 sessão pertence à US-14.
 O executável ainda oferece apenas `--help`; os comandos interativos pertencem
