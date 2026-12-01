@@ -1,16 +1,16 @@
-# Arquitetura planejada — simulador de alocação de memória em C
+# Arquitetura — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos, o parser, a CLI, os roteiros, a visualização em terminal, a inspeção das páginas e a medição estão implementados; sucesso do HugeTLB ainda depende de pool externo. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação funcional em C17, com núcleo lógico, mapeamentos normal e HugeTLB, sessão, CLI, roteiros, terminal visual, inspeção das páginas e medição. A rota de sucesso HugeTLB depende de pool externo; a execução neste ambiente verificou somente o diagnóstico de indisponibilidade. A estrutura abaixo descreve os arquivos existentes; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
-O trabalho prático em `context/descfinal02.pdf` pede reescrever o simulador de alocação de memória do trabalho teórico com Huge Pages, elaborar um teste e imprimir o tempo de execução normal e o tempo com Huge Pages. O simulador Python em `context/simulador-de-alocacao-de-memoria.zip` define o comportamento que será preservado: comandos, algoritmos, mapa, estatísticas, roteiros e reprodução visual passo a passo. `context/trabalho-01-da-parte-pratica.zip` serve de referência para a organização em C, uso de Make, separação entre domínio e recursos Linux, e verificação. As exigências de processos, escalonador e atendimento do primeiro trabalho **não** se aplicam a este simulador.
+O trabalho prático em `context/descfinal02.pdf` pede reescrever o simulador de alocação de memória do trabalho teórico com Huge Pages, elaborar um teste e imprimir o tempo de execução normal e o tempo com Huge Pages. O simulador Python em `context/simulador-de-alocacao-de-memoria.zip` define o comportamento preservado: comandos, algoritmos, mapa, estatísticas, roteiros e reprodução visual passo a passo. `context/trabalho-01-da-parte-pratica.zip` serve de referência para a organização em C, uso de Make, separação entre domínio e recursos Linux, e verificação. As exigências de processos, escalonador e atendimento do primeiro trabalho **não** se aplicam a este simulador.
 
 Entre as anotações de Yuri, `context/classroom-notes/hugetest.c` demonstra um teste de acessos espaçados por 4 KiB em regiões normal e HugeTLB; ele orienta a carga de comparação, mas seus valores e sua implementação não são exigências adicionais do enunciado. `escrita-terminal.c` mostra escrita direta no terminal, recurso possível para a apresentação. `leitura-disco.c` exercita acesso a dispositivo de bloco e não pertence ao gerenciamento de memória pedido neste trabalho.
 
-A reescrita terá uma única implementação das regras de alocação, utilizada pela CLI, pelos roteiros, pela interface visual e pelo teste de desempenho. A visualização será feita em terminal interativo, forma aceita pelo enunciado teórico. O código será C17 para Linux. Não haverá dependência de biblioteca gráfica nem introdução de threads ou processos sem necessidade.
+A reescrita tem uma única implementação das regras de alocação, utilizada pela CLI, pelos roteiros, pela interface visual e pelo teste de desempenho. A visualização é feita em terminal interativo, forma aceita pelo enunciado teórico. O código usa C17 no Linux, sem biblioteca gráfica, threads ou processos adicionais.
 
-O modelo didático continua sendo uma memória **lógica contígua de tamanho variável**, com endereços e tamanhos inteiros em bytes. HugeTLB modifica o mapeamento da região de dados do processo no Linux; não transforma cada bloco lógico em uma página, não altera as estratégias de encaixe e não introduz paginação, endereços virtuais de processos simulados ou fragmentação interna nas estatísticas acadêmicas. A diferença entre tamanho lógico e tamanho físico mapeado será relatada no teste, sem misturar os dois valores em `show` ou `stats`.
+O modelo didático continua sendo uma memória **lógica contígua de tamanho variável**, com endereços e tamanhos inteiros em bytes. HugeTLB modifica o mapeamento da região de dados do processo no Linux; não transforma cada bloco lógico em uma página, não altera as estratégias de encaixe e não introduz paginação, endereços virtuais de processos simulados ou fragmentação interna nas estatísticas acadêmicas. O teste relata tamanho lógico e tamanho físico mapeado separadamente, sem misturar os dois valores em `show` ou `stats`.
 
 ## 2. Dependências e fluxo
 
@@ -67,13 +67,13 @@ O terminal visual recebe um roteiro na inicialização ou por escolha de caminho
 
 Controles por linha terminada em Enter: `n` avança, `b` volta, `r` reinicia, `p INTERVALO` reproduz, `s` pausa, `o [ARQUIVO]` escolhe roteiro, `j`/`k` percorrem a lista e `q` sai. O intervalo automático aceita decimal com vírgula ou ponto, deve ser positivo e usa somente um temporizador. A reprodução para no fim; avanço ou volta manual, reinício, troca de roteiro e saída cancelam o agendamento. O passo zero, antes do primeiro `init`, não contém memória. Um erro de operação conta como passo e conserva o estado.
 
-## 6. Estrutura prevista e função de cada arquivo
+## 6. Estrutura e função dos arquivos
 
-Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`, `README.md`, os documentos, `src/main.c`, os módulos atuais de `src/core/`, `src/platform/page_region.[ch]`, `src/app/session.[ch]`, `src/presentation/text.[ch]` e os testes correspondentes; os demais permanecem previstos. Os testes de falha injetam erros somente nos binários de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
+Os caminhos abaixo existem no repositório. Os testes de falha injetam erros somente nos binários de teste. Cada `.h` declara tipos e operações expostos pelo módulo; cada `.c` implementa o respectivo contrato. Símbolos externos são prefixados pelo módulo; funções, variáveis e campos usam `snake_case`, e constantes usam `UPPER_SNAKE_CASE`.
 
 | Caminho | Função |
 | --- | --- |
-| `Makefile` | Compilar em C17 com avisos habilitados; oferecer construção, testes, execução do teste de desempenho e limpeza. |
+| `Makefile` | Compilar em C17 com avisos habilitados; oferecer construção, testes e limpeza. O executável contém `bench`. |
 | `.gitignore` | Ignorar `build/`, caches, logs e arquivos temporários sem excluir fontes, roteiros, documentação ou PDFs de contexto. |
 | `README.md` | Explicar requisitos de ambiente, compilação, comandos, visualização, configuração externa de HugeTLB e leitura dos resultados. |
 | `docs/architecture.md` | Manter contratos, estrutura, limites do modelo e estado real da arquitetura. |
@@ -89,8 +89,6 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/query.[ch]` | Expor visão de leitura e estatísticas lógicas; implementado. |
 | `src/core/compaction.h` | Declarar resultado, movimentos e as três opções de compactação; implementado. |
 | `src/core/compaction.c` | Avaliar cortes e publicar `end`, `init` e `opt`; implementado. |
-| `src/core/simulator.h` | Expor o tipo opaco do simulador, opções, resultados, estatísticas e funções `simulator_...`. |
-| `src/core/simulator.c` | Preparar e confirmar transições lógicas; executar consultas sem saída textual. |
 | `src/platform/page_region.h` | Declarar criação, leitura, escrita, movimentação e liberação dos modos normal e HugeTLB. |
 | `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo e `memmove` nos dois modos. |
 | `src/platform/page_inspection.[ch]` | Inspecionar o VMA efetivo em `smaps` e diagnosticar evidência ausente ou incompatível; implementado. |
@@ -124,12 +122,12 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `tests/benchmark_test.c` | Conferir carga pequena, ordem, acessos e relógio; implementado. A execução completa é registrada em `verification.md`. |
 | `tests/examples_test.py` | Conferir os exemplos na CLI, nos roteiros e no terminal visual; implementado. |
 
-`context/` permanece intacto. Os demais arquivos previstos serão criados somente quando a implementação correspondente for solicitada. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
+`context/` permanece intacto. A arquitetura pode ser revista diante de evidência, preservando o contrato acadêmico e registrando a decisão.
 
 ## 7. Medição e aceite
 
 O modo `bench` parte de uma sessão com `init` e um bloco ativo cobrindo 212 MiB, nas duas versões. A carga reproduz o padrão de `hugetest.c`: 5.000 passagens, escrevendo a cada 4 KiB o valor determinado pelo número da passagem e pelo índice da posição. São 54.272 escritas por passagem e 271.360.000 por repetição; o acesso é feito de modo que o compilador não elimine as escritas. O padrão é fixo, sem geração aleatória. O teste mede **tempo de acesso à região de dados do simulador**, não tempo de análise de comandos ou de desenho do terminal. Por padrão, executa três repetições por modo, alternando a ordem normal/HugeTLB. Informa tamanho lógico e mapeado, tamanho de página observado, passagens, acessos, tempos individuais, mediana e resumo de integridade; o resumo deve coincidir entre os modos. Inicialização, alocação do bloco, preparo dos mapeamentos, materialização das páginas e validação em `smaps` ficam fora do intervalo cronometrado. A quantidade e a ordem dos acessos cronometrados são idênticas. Assim, o teste permanece ligado à implementação do simulador e compara o custo de percorrer sua região física sob os dois tipos de página.
 
-A medição registra tamanho de página observado, kernel, CPU e condições relevantes. Se não houver páginas HugeTLB suficientes, a execução informa a causa e não calcula uma melhoria fictícia. Uma região de 212 MiB requer 106 páginas HugeTLB de 2 MiB; o comentário de `hugetest.c` que sugere reservar 800 páginas é apenas um exemplo de configuração, não requisito do programa. Na inspeção deste ambiente, `/proc/meminfo` informou `HugePages_Total: 0` e `Hugepagesize: 2048 kB`; portanto, a medição HugeTLB depende de reserva externa antes da apresentação. A documentação de uso futura explicará como consultar e preparar esse pool, sem alterar a configuração do sistema como efeito do programa. Não se presume que HugeTLB será mais rápido em todas as cargas; qualquer afirmação de ganho dependerá das medições registradas.
+A medição registra tamanho de página observado, kernel, CPU e condições relevantes. Se não houver páginas HugeTLB suficientes, a execução informa a causa e não calcula uma melhoria fictícia. Uma região de 212 MiB requer 106 páginas HugeTLB de 2 MiB; o comentário de `hugetest.c` que sugere reservar 800 páginas é apenas um exemplo de configuração, não requisito do programa. Na inspeção deste ambiente, `/proc/meminfo` informou `HugePages_Total: 0` e `Hugepagesize: 2048 kB`; portanto, a medição HugeTLB depende de reserva externa antes da apresentação. O README explica como consultar o pool e a reserva externa necessária; o programa não altera a configuração do sistema. Não se presume que HugeTLB será mais rápido em todas as cargas; qualquer afirmação de ganho depende das medições registradas.
 
-Antes de declarar funcionalidades concluídas, os testes deverão reproduzir os exemplos oficiais de 64 e 32 bytes; escolhas e desempates; falhas sem alteração de estado; coalescência dos dois lados; custos `16/6/6` do exemplo de compactação; IDs e ponteiro após volta, reinício e segundo `init`; erros de roteiro; e preservação dos bytes após `defrag`. A comparação de páginas exige confirmação dos mapeamentos usados e tempos em condições equivalentes. Os resultados executados serão registrados em `docs/verification.md`, sem confundir cobertura planejada com evidência obtida.
+Os testes reproduzem os exemplos oficiais de 64 e 32 bytes; escolhas e desempates; falhas sem alteração de estado; coalescência dos dois lados; custos `16/6/6` do exemplo de compactação; IDs e ponteiro após volta, reinício e segundo `init`; erros de roteiro; e preservação dos bytes após `defrag`. A comparação de páginas ainda exige confirmação do mapeamento HugeTLB e tempos em condições equivalentes. Os resultados executados constam de `docs/verification.md`, sem confundir cobertura planejada com evidência obtida.

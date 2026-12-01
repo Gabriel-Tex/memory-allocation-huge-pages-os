@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-21 concluídas; US-09, US-10, US-14 e US-22 a US-24 implementadas, com verificação de sucesso em HugeTLB pendente; US-25 permanece planejada. A medição normal da US-23 está registrada em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-21 concluídas; US-09, US-10, US-14 e US-22 a US-25 implementadas, com verificação de sucesso em HugeTLB pendente. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -372,7 +372,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero entregar código, testes e instruções suficientes, para compilar, executar e explicar o trabalho na apresentação.
 
-**Pré-requisitos:** US-01–US-24. **Estado:** planejada.
+**Pré-requisitos:** US-01–US-24. **Estado:** implementada e verificada em cópia limpa no modo normal; aceite integral pendente das histórias que exigem sucesso HugeTLB. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Executar a suíte e os roteiros em ambiente Linux. 2. Registrar resultados e limitações reais. 3. Atualizar README, arquitetura, decisões, backlog e verificação.
 
@@ -395,4 +395,4 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 | Versões normal e Huge Pages, teste e tempos impressos | US-08–US-10, US-22, US-23 |
 | Exemplos oficiais e entrega demonstrável | US-24, US-25 |
 
-Esta matriz registra **cobertura planejada**. A conformidade final dependerá da implementação, da verificação dos exemplos oficiais e da execução da comparação em ambiente com páginas HugeTLB disponíveis.
+Esta matriz registra a cobertura dos requisitos. Os exemplos oficiais e a entrega em cópia limpa foram verificados; a conformidade final da comparação depende de uma execução com páginas HugeTLB disponíveis.

@@ -1,5 +1,21 @@
 # Verificação
 
+## US-25
+
+Em 01/12/2026, `git archive HEAD` gerou uma cópia limpa em `/tmp` do commit
+`4d73e4b`. Nessa cópia, `make CFLAGS='-O2 -std=c17 -Wall -Wextra -Wpedantic
+-Werror' test` passou no Linux 7.0.0-42-generic com GCC 13.3.0, incluindo
+testes de falha, bordas, histórico, compactação, CLI, roteiros e terminal
+visual em pseudoterminal. `--help` listou os quatro modos; `run` com o exemplo
+de 64 B imprimiu 16 B ocupados e uso de 25,00%; `make clean` removeu o
+binário. `git diff --exit-code -- context` confirmou que o material de contexto
+não foi alterado, e `git check-ignore build/memory_sim` confirmou a exclusão
+do artefato. `HugePages_Total` e `HugePages_Free` permaneceram em zero:
+sucesso HugeTLB, equivalência lógica/física entre modos e comparação de
+tempos continuam pendentes de reserva externa. O programa e a documentação
+estão prontos para essa verificação, sem declarar as histórias dependentes
+como concluídas.
+
 ## US-24
 
 Em 01/12/2026, `python3 tests/examples_test.py` e `make test` passaram. Os

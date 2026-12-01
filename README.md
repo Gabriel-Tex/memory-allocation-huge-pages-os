@@ -1,5 +1,10 @@
 # Simulador de alocação de memória
 
+Requer Linux com `/proc/self/smaps`, compilador C17 e Make. Os testes usam
+Python 3 da biblioteca padrão; o modo `visual` precisa de terminal interativo
+com pelo menos 40 colunas e 16 linhas. A construção não precisa de bibliotecas
+externas.
+
 Projeto em C17 para Linux. A base de compilação, `init`, First/Best/Worst/Next Fit,
 liberação por ID ou endereço, mapa lógico e estatísticas estão implementados
 no núcleo em `src/core/`.
@@ -42,7 +47,8 @@ inclui tempos, mediana, tamanho mapeado, página observada, integridade, kernel,
 CPU e estado do pool. A carga e a ordem são fixas. Sem HugeTLB disponível,
 mostra somente os tempos normais, explica a causa e sai com status 1. Para a
 apresentação, prepare **externamente** pelo menos 106 páginas HugeTLB livres
-de 2 MiB (212 MiB no total), confirme `HugePages_Free` e execute `bench`; o
+de 2 MiB (212 MiB no total), confirme `Hugepagesize: 2048 kB` e
+`HugePages_Free` de pelo menos 106 em `/proc/meminfo`, e execute `bench`; o
 programa não configura `nr_hugepages`. As medições variam conforme a máquina
 e a carga; o programa só anuncia ganho após comparar dados equivalentes.
 

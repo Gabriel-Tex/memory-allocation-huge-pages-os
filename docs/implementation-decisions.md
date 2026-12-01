@@ -1,5 +1,15 @@
 # Decisões de implementação
 
+## US-25 — Entrega verificável
+
+A conferência de entrega usa `git archive` para construir uma cópia limpa em
+diretório temporário, executa `make test` com `-Werror`, consulta `--help`,
+roda o roteiro de 64 B e confirma que `make clean` remove o binário. Esse
+procedimento verifica as fontes e instruções versionadas sem depender de
+artefatos locais. As histórias que exigem uma região HugeTLB real permanecem
+pendentes quando o pool está vazio; a documentação não converte a execução
+normal em evidência de comparação entre modos.
+
 ## US-24 — Roteiros de referência
 
 Os três exemplos oficiais de 64 B, Next Fit e compactação foram copiados do
@@ -106,7 +116,7 @@ acessos públicos. `MADV_NOHUGEPAGE` é solicitado antes da materialização com
 zeros. A API retorna status e `errno` em vez de publicar um ponteiro inválido.
 Se até a limpeza após uma falha de preparo falhar, o descritor mantém o
 mapeamento para uma nova tentativa de liberação. A confirmação do tamanho de
-página efetivo para o benchmark permanece na US-22.
+página efetivo para o benchmark é feita pela US-22.
 
 ## US-09 — HugeTLB explícito
 
@@ -115,7 +125,7 @@ O modo `PAGE_MODE_HUGE` usa `MAP_HUGETLB` com o expoente 21 em
 para esse valor; endereços lógicos continuam em bytes. O retorno de `mmap`
 é conferido antes de qualquer acesso. `ENOMEM`, falta de permissão e falta de
 suporte recebem diagnóstico específico; não existe alternativa automática com
-páginas normais. A observação do tipo de página efetivo será feita na US-22.
+páginas normais. A observação do tipo de página efetivo é feita pela US-22.
 
 ## US-10 — Sessão e dados ativos
 
