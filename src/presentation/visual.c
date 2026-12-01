@@ -175,7 +175,10 @@ int visual_render(FILE *output, const player *current, size_t columns,
     char line[256];
     if (columns < 40 || rows < 16) {
         if (visual_line(output, "Terminal pequeno", columns) != 0) return -1;
-        return visual_line(output, "Mínimo: 40x16", columns);
+        int count = snprintf(line, sizeof(line), "Atual: %zux%zu", columns, rows);
+        return count < 0 || (size_t)count >= sizeof(line) ||
+               visual_line(output, line, columns) != 0 ||
+               visual_line(output, "Mínimo: 40x16", columns) != 0 ? -1 : 0;
     }
     int count = current->script.count == 0
         ? snprintf(line, sizeof(line), "Nenhum passo no roteiro")

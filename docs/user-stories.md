@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-27 e US-28 seguem planejadas. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 a US-27 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-28 segue planejada. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -402,7 +402,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero que a suíte diferencie uma regressão real de uma corrida do teste em pseudoterminal, para confiar no aceite da visualização e da entrega limpa.
 
-**Pré-requisitos:** US-21 e US-26. **Estado:** planejada. `make test` falhou uma vez esperando o quadro de terminal pequeno e passou na repetição; a causa ainda não foi isolada.
+**Pré-requisitos:** US-21 e US-26. **Estado:** concluída. Causa e repetições registradas em `docs/verification.md`.
 
 **Passos:** 1. Reproduzir e localizar a origem da falha de redimensionamento. 2. Sincronizar o teste com o quadro e o tamanho efetivos do terminal; corrigir a aplicação caso o defeito seja dela. 3. Executar a suíte repetidamente em cópia limpa.
 

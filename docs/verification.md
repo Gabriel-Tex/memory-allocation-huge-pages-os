@@ -1,5 +1,18 @@
 # Verificação
 
+## US-27
+
+O antigo `wait_text` em `tests/visual_control_test.py` retornava ao encontrar
+texto em um lote lido do pseudoterminal e descartava os bytes seguintes.
+Também não exigia o prompt que encerra o quadro. O teste passou a ler quadros
+inteiros, conservando bytes posteriores e verificando `Atual: 20x10` no
+quadro pequeno e o passo com mapa após o retorno a 80×24. O mesmo leitor foi
+adotado nos testes de exemplos. Vinte execuções consecutivas de
+`python3 tests/visual_control_test.py` passaram. Uma cópia limpa dos arquivos
+rastreados, com as alterações desta história, executou cinco vezes seguidas
+`make CFLAGS='-O2 -std=c17 -Wall -Wextra -Wpedantic -Werror' test`; todas
+passaram. O teste não depende de configurar páginas HugeTLB.
+
 ## US-26
 
 `build/visual_test` confirmou o roteiro `init 1000`, duas alocações de 1 B e

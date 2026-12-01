@@ -1,5 +1,16 @@
 # Decisões de implementação
 
+## US-27 — Sincronização do teste visual
+
+O teste anterior procurava um trecho de texto no fluxo bruto do
+pseudoterminal e descartava bytes do mesmo lote após encontrá-lo. Isso
+permitia observar um quadro incompleto ou atribuir a um comando texto de
+outro quadro. O leitor atual reconhece o início de cada redesenho e o
+prompt final, preserva bytes restantes e só então verifica o conteúdo.
+O quadro de terminal pequeno mostra as dimensões efetivas, para que o teste
+confira 20×10 antes de pedir o retorno a 80×24. Os testes de exemplos
+compartilham esse leitor; o simulador e os comandos acadêmicos não mudaram.
+
 ## US-26 — Mapa por intervalos e paginação visual
 
 Cada coluna cobre um intervalo lógico, e não apenas o byte inicial. Quando

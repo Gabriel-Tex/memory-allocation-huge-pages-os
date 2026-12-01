@@ -13,20 +13,46 @@ from pathlib import Path
 import termios
 
 
-def wait_text(master, needle, timeout=5):
-    deadline = time.monotonic() + timeout
-    output = bytearray()
-    while time.monotonic() < deadline:
-        ready, _, _ = select.select([master], [], [], 0.1)
-        if ready:
-            try:
-                chunk = os.read(master, 65536)
-            except OSError:
-                break
-            output.extend(chunk)
-            if needle.encode() in output:
-                return output.decode("utf-8", errors="replace")
-    raise AssertionError(f"texto ausente: {needle!r}; saída: {output[-600:]!r}")
+class FrameReader:
+    """Lê quadros completos e preserva os bytes recebidos após o prompt."""
+
+    marker = b"\x1b[2J\x1b[H"
+    prompt = b"\r\n> "
+
+    def __init__(self, master):
+        self.master = master
+        self.pending = bytearray()
+
+    def next_frame(self, timeout=5):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            start = self.pending.find(self.marker)
+            if start >= 0:
+                if start:
+                    del self.pending[:start]
+                end = self.pending.find(self.prompt, len(self.marker))
+                if end >= 0:
+                    frame = bytes(self.pending[len(self.marker):end])
+                    del self.pending[:end + len(self.prompt)]
+                    return frame.decode("utf-8", errors="replace")
+            elif len(self.pending) > len(self.marker):
+                del self.pending[:-len(self.marker)]
+            ready, _, _ = select.select([self.master], [], [], 0.1)
+            if ready:
+                try:
+                    self.pending.extend(os.read(self.master, 65536))
+                except OSError as error:
+                    raise AssertionError("pseudoterminal fechou antes do quadro completo") from error
+        raise AssertionError(f"quadro incompleto; saída: {self.pending[-600:]!r}")
+
+    def until(self, needle, timeout=5):
+        deadline = time.monotonic() + timeout
+        last_frame = ""
+        while time.monotonic() < deadline:
+            last_frame = self.next_frame(deadline - time.monotonic())
+            if needle in last_frame:
+                return last_frame
+        raise AssertionError(f"quadro sem {needle!r}; último: {last_frame[-600:]!r}")
 
 
 def send(master, command):
@@ -54,50 +80,53 @@ def main():
         process = subprocess.Popen([binary, "visual", str(first)], stdin=slave,
                                    stdout=slave, stderr=slave, close_fds=True)
         os.close(slave)
+        reader = FrameReader(master)
         try:
-            wait_text(master, "Passo 0 de 3")
+            reader.until("Passo 0 de 3")
             send(master, "p 0")
-            wait_text(master, "intervalo deve ser decimal positivo")
+            reader.until("intervalo deve ser decimal positivo")
             send(master, "p 0,05")
-            wait_text(master, "Passo 3 de 3")
+            reader.until("Passo 3 de 3")
             send(master, "b")
-            wait_text(master, "Passo 2 de 3")
+            reader.until("Passo 2 de 3")
             send(master, f"o {directory}/missing.cmd")
-            output = wait_text(master, "não foi possível ler o roteiro")
+            output = reader.until("não foi possível ler o roteiro")
             assert "Passo 2 de 3" in output
             send(master, "o")
-            wait_text(master, "Seleção de roteiro cancelada")
+            reader.until("Seleção de roteiro cancelada")
             send(master, "r")
-            wait_text(master, "Passo 0 de 3")
+            reader.until("Passo 0 de 3")
             send(master, "p 0.5")
-            wait_text(master, "Reproduzindo")
+            reader.until("Reproduzindo")
             send(master, "s")
-            wait_text(master, "Reprodução pausada")
+            reader.until("Reprodução pausada")
             time.sleep(0.6)
             send(master, "k")
-            output = wait_text(master, "Passo 0 de 3")
+            output = reader.until("Passo 0 de 3")
             assert "Passo 1 de 3" not in output
             send(master, "p 0.5")
-            wait_text(master, "Reproduzindo")
+            reader.until("Reproduzindo")
             send(master, "n")
-            wait_text(master, "Passo 1 de 3")
+            reader.until("Passo 1 de 3")
             time.sleep(0.6)
             send(master, "k")
-            output = wait_text(master, "Passo 1 de 3")
+            output = reader.until("Passo 1 de 3")
             assert "Passo 2 de 3" not in output
             fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 10, 20, 0, 0))
             os.kill(process.pid, signal.SIGWINCH)
-            wait_text(master, "Terminal pequeno")
+            output = reader.until("Terminal pequeno")
+            assert "Atual: 20x10" in output
             fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
             os.kill(process.pid, signal.SIGWINCH)
-            wait_text(master, "Passo 1 de 3")
+            output = reader.until("Passo 1 de 3")
+            assert "Escala: @0 .. @7" in output
             send(master, f"o {bad}")
-            output = wait_text(master, "erro de sintaxe ou codificação")
+            output = reader.until("erro de sintaxe ou codificação")
             assert "Passo 1 de 3" in output
             send(master, f"o {second}")
-            wait_text(master, "Roteiro carregado: 1 passos")
+            reader.until("Roteiro carregado: 1 passos")
             send(master, "n")
-            wait_text(master, "Passo 1 de 1")
+            reader.until("Passo 1 de 1")
             send(master, "q")
             assert process.wait(timeout=5) == 0
         finally:
@@ -111,17 +140,18 @@ def main():
         process = subprocess.Popen([binary, "visual", str(dense)], stdin=slave,
                                    stdout=slave, stderr=slave, close_fds=True)
         os.close(slave)
+        reader = FrameReader(master)
         try:
-            wait_text(master, "Passo 0 de 31")
+            reader.until("Passo 0 de 31")
             send(master, "p 0.01")
-            wait_text(master, "Passo 31 de 31", timeout=10)
+            reader.until("Passo 31 de 31", timeout=10)
             for index in range(5, 11):
                 send(master, "d")
-                wait_text(master, f"Evento {index}/10 (u/d)")
+                reader.until(f"Evento {index}/10 (u/d)")
             send(master, "b")
-            wait_text(master, "Passo 30 de 31")
+            reader.until("Passo 30 de 31")
             send(master, "n")
-            wait_text(master, "Evento 1/10 (u/d)")
+            reader.until("Evento 1/10 (u/d)")
             send(master, "q")
             assert process.wait(timeout=5) == 0
         finally:

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import termios
 
-from visual_control_test import send, wait_text
+from visual_control_test import FrameReader, send
 
 
 BINARY = "./build/memory_sim"
@@ -39,16 +39,17 @@ def check_visual(path):
     process = subprocess.Popen([BINARY, "visual", str(path)], stdin=slave,
                                stdout=slave, stderr=slave, close_fds=True)
     os.close(slave)
+    reader = FrameReader(master)
     try:
-        wait_text(master, f"Passo 0 de {count}")
+        reader.until(f"Passo 0 de {count}")
         send(master, "p 0.01")
-        wait_text(master, f"Passo {count} de {count}", timeout=10)
+        reader.until(f"Passo {count} de {count}", timeout=10)
         if path.name == "primeiro-exemplo.cmd":
             send(master, "k")
-            wait_text(master, "Uso efetivo: 25.00%")
+            reader.until("Uso efetivo: 25.00%")
         if path.name == "nextfit.cmd":
             send(master, "k")
-            wait_text(master, "Uso efetivo: 81.25%")
+            reader.until("Uso efetivo: 81.25%")
         send(master, "q")
         assert process.wait(timeout=5) == 0
     finally:
