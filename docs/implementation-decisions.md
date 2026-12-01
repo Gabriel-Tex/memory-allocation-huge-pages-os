@@ -56,3 +56,13 @@ até a próxima transição. `query_stats` deriva ocupado, livre, quantidade de
 buracos, maior buraco e percentual do estado validado. As consultas não criam
 cópia nem alteram o estado; erro por memória não inicializada é estruturado.
 Os valores usam apenas o tamanho lógico, sem arredondamento de páginas.
+
+## US-08 — Região normal
+
+`page_region` usa `mmap` privado e anônimo no Linux. O tamanho mapeado é
+arredondado para a página base obtida por `sysconf`; o tamanho lógico limita os
+acessos públicos. `MADV_NOHUGEPAGE` é solicitado antes da materialização com
+zeros. A API retorna status e `errno` em vez de publicar um ponteiro inválido.
+Se até a limpeza após uma falha de preparo falhar, o descritor mantém o
+mapeamento para uma nova tentativa de liberação. A confirmação do tamanho de
+página efetivo para o benchmark permanece na US-22.

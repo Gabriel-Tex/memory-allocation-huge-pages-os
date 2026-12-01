@@ -6,6 +6,11 @@ no núcleo em `src/core/`.
 O executável ainda oferece apenas `--help`; os comandos interativos pertencem
 às histórias de CLI posteriores.
 
+A região de dados normal está disponível em `src/platform/page_region.[ch]`.
+Ela usa `mmap`, solicita ausência de THP e limita leituras e escritas ao tamanho
+lógico. O mapeamento HugeTLB e sua integração à sessão serão adicionados nas
+histórias seguintes.
+
 ```sh
 make
 make test

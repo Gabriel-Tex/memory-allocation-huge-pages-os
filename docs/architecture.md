@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o Makefile, a entrada mínima, `init`, First/Best/Worst/Next Fit, liberação e consultas lógicas estão implementados; demais operações, interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico e o mapeamento normal de dados estão implementados; HugeTLB, sessão, interfaces e medições seguem planejados. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -91,8 +91,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/core/compaction.c` | Implementar os layouts `init`, `end` e `opt` e o desempate. |
 | `src/core/simulator.h` | Expor o tipo opaco do simulador, opções, resultados, estatísticas e funções `simulator_...`. |
 | `src/core/simulator.c` | Preparar e confirmar transições lógicas; executar consultas sem saída textual. |
-| `src/platform/page_region.h` | Expor criação, leitura, escrita, movimentação, verificação e liberação de uma região mapeada. |
-| `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo das páginas e inspeção do mapeamento. |
+| `src/platform/page_region.h` | Criação, leitura, escrita e liberação da região normal implementadas; HugeTLB e inspeção planejados. |
+| `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap` e preparo; modo normal implementado. |
 | `src/platform/clock.h` | Declarar leitura de tempo monotônico e diferença de duração. |
 | `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro. |
 | `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe. |

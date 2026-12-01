@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08 concluídas; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -124,7 +124,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero executar o simulador com páginas normais, para ter uma versão de referência funcional.
 
-**Pré-requisitos:** US-02. **Estado:** planejada.
+**Pré-requisitos:** US-02. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Mapear a região anônima para o tamanho lógico arredondado. 2. Solicitar ausência de THP e materializar páginas. 3. Encapsular leitura, escrita e liberação com limites.
 

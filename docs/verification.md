@@ -69,3 +69,13 @@ e estatísticas não alteram blocos, ID seguinte ou ponteiro. O teste de 5001 B
 confirma que as métricas usam tamanho lógico. A suíte completa passou com
 `-Werror`, AddressSanitizer e UndefinedBehaviorSanitizer; LeakSanitizer foi
 desabilitado neste ambiente sob `ptrace`.
+
+## US-08
+
+`make test` verifica mapeamento normal de 5001 B, arredondamento para a página
+base, materialização com zeros, escrita e leitura no último byte lógico,
+rejeição de acesso além dele, tamanho zero, overflow e liberação. Um binário de
+teste injeta falhas de `mmap`, `madvise` e `munmap`, inclusive durante a limpeza,
+e confirma diagnóstico sem acesso a `MAP_FAILED`. A suíte passou com `-Werror`,
+AddressSanitizer e UndefinedBehaviorSanitizer (`detect_leaks=0` pela limitação
+do ambiente sob `ptrace`). Não foi impresso rótulo de tamanho de página medido.
