@@ -1,5 +1,18 @@
 # Decisões de implementação
 
+## US-26 — Mapa por intervalos e paginação visual
+
+Cada coluna cobre um intervalo lógico, e não apenas o byte inicial. Quando
+esse intervalo cruza fronteiras de blocos, a coluna recebe `*`; `#` e `.`
+continuam reservados para intervalos inteiramente ocupados por um bloco ou
+inteiramente livres. A lista com cores por ID mantém endereços e tamanhos
+exatos, inclusive para blocos menores que uma coluna. A paginação separa
+`j`/`k` para blocos e `u`/`d` para eventos. O resumo do comando permanece
+visível enquanto os detalhes numerados mudam de página. O renderizador
+reserva a parte inferior para aviso, controles e prompt e limita a largura
+para evitar quebra automática na última coluna do terminal. No mínimo de
+40×16, as estatísticas usam linhas compactas para liberar espaço aos eventos.
+
 ## US-25 — Entrega verificável
 
 A conferência de entrega usa `git archive` para construir uma cópia limpa em

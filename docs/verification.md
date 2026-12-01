@@ -1,5 +1,19 @@
 # Verificação
 
+## US-26
+
+`build/visual_test` confirmou o roteiro `init 1000`, duas alocações de 1 B e
+`freeid 1`: o bloco `id=2 @1 +1B` permaneceu na lista e a primeira coluna
+do mapa virou `*`, sem mapa falsamente todo livre. Também confirmou volta e
+reinício. Um roteiro com 20 alocações de 1 B, nove liberações e `defrag end`
+gerou dez movimentos. O primeiro e o décimo ficaram acessíveis por índice;
+os quadros renderizados tiveram até 20 linhas e largura inferior a 80 colunas
+no terminal de 80×24, ou até 13 linhas e largura inferior a 40 colunas no de
+40×16. O teste em pseudoterminal percorreu os eventos com `d`, voltou e
+avançou novamente, recuperando o primeiro evento. `make test` passou após a
+mudança. Uma execução isolada de `visual_control_test.py` ainda falhou no
+redimensionamento e outra passou; a US-27 trata essa instabilidade.
+
 ## Revisão de aderência — 01/12/2026
 
 O enunciado prático em `context/descfinal02.pdf` exige reescrita do simulador

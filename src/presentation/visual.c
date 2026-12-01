@@ -36,115 +36,223 @@ static size_t visual_position(size_t address, size_t total, size_t width)
     return scaled >= (long double)width ? width - 1 : (size_t)scaled;
 }
 
+static int visual_line_color(FILE *output, const char *line, size_t columns, uint64_t id)
+{
+    size_t bytes = 0, width = 0;
+    size_t length = strlen(line);
+    size_t limit = columns > 2 ? columns - 2 : 0;
+    while (bytes < length && line[bytes] != '\n' && width < limit) {
+        unsigned char first = (unsigned char)line[bytes];
+        size_t unit = first < 0x80 ? 1 : first < 0xe0 ? 2 : first < 0xf0 ? 3 : 4;
+        if (unit > length - bytes) break;
+        bytes += unit;
+        ++width;
+    }
+    if (id != 0 && fprintf(output, "\033[38;5;%um", (unsigned)(33u + id % 180u)) < 0)
+        return -1;
+    if (bytes != 0 && fwrite(line, 1, bytes, output) != bytes) return -1;
+    if (bytes < length && line[bytes] != '\n' && fputc('~', output) == EOF) return -1;
+    if (id != 0 && fputs("\033[0m", output) == EOF) return -1;
+    return fputc('\n', output) == EOF ? -1 : 0;
+}
+
+static int visual_line(FILE *output, const char *line, size_t columns)
+{
+    return visual_line_color(output, line, columns, 0);
+}
+
+static int visual_format_line(FILE *output, size_t columns, const char *format,
+                              size_t value)
+{
+    char buffer[256];
+    int count = snprintf(buffer, sizeof(buffer), format, value);
+    return count < 0 || (size_t)count >= sizeof(buffer) ? -1 :
+           visual_line(output, buffer, columns);
+}
+
 static int visual_map(FILE *output, const model_state *state, size_t columns)
 {
-    size_t width = columns > 82 ? 80 : columns - 2;
-    if (fprintf(output, "Escala: @0") < 0) return -1;
-    if (fprintf(output, " .. @%zu\n", state->total_size - 1) < 0) return -1;
+    size_t width = columns > 82 ? 80 : columns - 3;
+    if (width > state->total_size) width = state->total_size;
+    if (visual_format_line(output, columns, "Escala: @0 .. @%zu", state->total_size - 1) != 0)
+        return -1;
     if (fputc('[', output) == EOF) return -1;
     size_t block_index = 0;
     for (size_t column = 0; column < width; ++column) {
         size_t address = visual_address(column, width, state->total_size);
+        size_t end = visual_address(column + 1, width, state->total_size);
         while (block_index + 1 < state->block_count &&
                address >= state->blocks[block_index].start + state->blocks[block_index].size) {
             ++block_index;
         }
         uint64_t id = state->blocks[block_index].id;
-        if (id != 0 && fprintf(output, "\033[38;5;%um#\033[0m",
-                               (unsigned)(33u + id % 180u)) < 0) return -1;
-        if (id == 0 && fputc('.', output) == EOF) return -1;
+        size_t block_end = state->blocks[block_index].start + state->blocks[block_index].size;
+        if (block_end < end) {
+            if (fputc('*', output) == EOF) return -1;
+        } else if (id != 0) {
+            if (fprintf(output, "\033[38;5;%um#\033[0m",
+                        (unsigned)(33u + id % 180u)) < 0) return -1;
+        } else if (fputc('.', output) == EOF) return -1;
     }
     if (fputs("]\n ", output) == EOF) return -1;
     size_t pointer = visual_position(state->next_fit_cursor, state->total_size, width);
     for (size_t i = 0; i < width; ++i) {
         if (fputc(i == pointer ? '^' : ' ', output) == EOF) return -1;
     }
-    return fprintf(output, "  ponteiro Next Fit @%zu\n", state->next_fit_cursor) < 0 ? -1 : 0;
+    if (fputc('\n', output) == EOF) return -1;
+    return visual_format_line(output, columns, "ponteiro Next Fit @%zu; *=intervalo misto",
+                              state->next_fit_cursor);
 }
 
-static int visual_event(FILE *output, const session_execution_result *result,
-                        const session *current)
+static size_t visual_event_count(const session_execution_result *result)
 {
-    if (result == NULL) {
-        return fputs("Nenhuma alteração neste passo.\n", output) == EOF ? -1 : 0;
-    }
-    if (text_print_execution(output, result, current, 0) != 0) return -1;
-    if (result->kind == COMMAND_ALLOC) {
-        if (result->status == MODEL_OK &&
-            fprintf(output, "Buraco escolhido: @%zu +%zuB\n",
-                    result->allocation.chosen_hole.start,
-                    result->allocation.chosen_hole.size) < 0) return -1;
-        if (fputs("Buracos examinados:", output) == EOF) return -1;
-        for (size_t i = 0; i < result->allocation.examined_count; ++i) {
-            model_block hole = result->allocation.examined_holes[i];
-            if (fprintf(output, " @%zu +%zuB", hole.start, hole.size) < 0) return -1;
-        }
-        return fputc('\n', output) == EOF ? -1 : 0;
-    }
-    if (result->kind == COMMAND_FREE_ID || result->kind == COMMAND_FREE_ADDR) {
-        if (result->status == MODEL_OK) {
-            for (size_t i = 0; i < result->release.merged_count; ++i) {
-                model_block hole = result->release.merged_holes[i];
-                if (fprintf(output, "Buraco unido: @%zu +%zuB\n", hole.start, hole.size) < 0)
-                    return -1;
-            }
-            if (fprintf(output, "Buraco final: @%zu +%zuB\n",
-                        result->release.final_hole.start, result->release.final_hole.size) < 0)
-                return -1;
-        }
-    }
-    if (result->kind == COMMAND_DEFRAG && result->status == MODEL_OK) {
-        for (size_t i = 0; i < result->compaction.moved_count; ++i) {
-            compaction_movement movement = result->compaction.movements[i];
-            if (fprintf(output, "Movido id=%" PRIu64 ": @%zu -> @%zu +%zuB\n",
-                        movement.origin.id, movement.origin.start,
-                        movement.destination.start, movement.origin.size) < 0) return -1;
-        }
-    }
+    if (result == NULL) return 0;
+    if (result->kind == COMMAND_ALLOC)
+        return result->allocation.examined_count + (result->status == MODEL_OK);
+    if ((result->kind == COMMAND_FREE_ID || result->kind == COMMAND_FREE_ADDR) &&
+        result->status == MODEL_OK) return result->release.merged_count + 1;
+    if (result->kind == COMMAND_DEFRAG && result->status == MODEL_OK)
+        return result->compaction.moved_count;
     return 0;
 }
 
+static int visual_event_detail(FILE *output, const session_execution_result *result,
+                               size_t index, size_t columns)
+{
+    char buffer[256];
+    int count = -1;
+    if (result->kind == COMMAND_ALLOC) {
+        if (result->status == MODEL_OK && index == 0) {
+            model_block hole = result->allocation.chosen_hole;
+            count = snprintf(buffer, sizeof(buffer), "Buraco escolhido: @%zu +%zuB",
+                             hole.start, hole.size);
+        } else {
+            size_t examined = index - (result->status == MODEL_OK);
+            model_block hole = result->allocation.examined_holes[examined];
+            count = snprintf(buffer, sizeof(buffer), "Buracos examinados %zu/%zu: @%zu +%zuB",
+                             examined + 1, result->allocation.examined_count,
+                             hole.start, hole.size);
+        }
+    } else if (result->kind == COMMAND_FREE_ID || result->kind == COMMAND_FREE_ADDR) {
+        model_block hole = index < result->release.merged_count
+                               ? result->release.merged_holes[index] : result->release.final_hole;
+        count = snprintf(buffer, sizeof(buffer), "%s: @%zu +%zuB",
+                         index < result->release.merged_count ? "Buraco unido" : "Buraco final",
+                         hole.start, hole.size);
+    } else if (result->kind == COMMAND_DEFRAG) {
+        compaction_movement movement = result->compaction.movements[index];
+        count = snprintf(buffer, sizeof(buffer), "Movido id=%" PRIu64 ": @%zu -> @%zu +%zuB",
+                         movement.origin.id, movement.origin.start,
+                         movement.destination.start, movement.origin.size);
+    }
+    return count < 0 || (size_t)count >= sizeof(buffer) ? -1 :
+           visual_line(output, buffer, columns);
+}
+
+static int visual_event_summary(FILE *output, const session_execution_result *result,
+                                const session *current, size_t columns)
+{
+    if (result == NULL) return visual_line(output, "Nenhuma alteração neste passo.", columns);
+    char *buffer = NULL;
+    size_t length = 0;
+    FILE *stream = open_memstream(&buffer, &length);
+    if (stream == NULL) return -1;
+    int printed = text_print_execution(stream, result, current, 0);
+    int closed = fclose(stream);
+    if (printed != 0 || closed != 0) {
+        free(buffer);
+        return -1;
+    }
+    int status = visual_line(output, buffer, columns);
+    free(buffer);
+    return status;
+}
+
 int visual_render(FILE *output, const player *current, size_t columns,
-                  size_t rows, size_t list_offset)
+                  size_t rows, size_t list_offset, size_t event_offset)
 {
     if (output == NULL || current == NULL) return -1;
+    char line[256];
     if (columns < 40 || rows < 16) {
-        return fprintf(output, "Terminal pequeno: mínimo de 40 colunas e 16 linhas (atual: %zux%zu).\n",
-                       columns, rows) < 0 ? -1 : 0;
+        if (visual_line(output, "Terminal pequeno", columns) != 0) return -1;
+        return visual_line(output, "Mínimo: 40x16", columns);
     }
-    if (current->script.count == 0) {
-        if (fputs("Nenhum passo no roteiro\n", output) == EOF) return -1;
-    } else if (fprintf(output, "Passo %zu de %zu\n", current->step_index,
-                       current->script.count) < 0) return -1;
+    int count = current->script.count == 0
+        ? snprintf(line, sizeof(line), "Nenhum passo no roteiro")
+        : snprintf(line, sizeof(line), "Passo %zu de %zu", current->step_index,
+                   current->script.count);
+    if (count < 0 || (size_t)count >= sizeof(line) ||
+        visual_line(output, line, columns) != 0) return -1;
     const command *step = player_current_command(current);
-    if (step == NULL) {
-        if (fputs("Comando: antes do primeiro passo\n", output) == EOF) return -1;
-    } else if (fprintf(output, "Comando (linha %zu): %s\n", step->line_number,
-                       step->source) < 0) return -1;
+    count = step == NULL ? snprintf(line, sizeof(line), "Comando: antes do primeiro passo")
+                         : snprintf(line, sizeof(line), "Comando (linha %zu): %s",
+                                    step->line_number, step->source);
+    if (count < 0 || visual_line(output, line, columns) != 0) return -1;
+    const session_execution_result *result = player_current_result(current);
     if (!model_is_initialized(&current->current.state)) {
-        if (fputs("Memória ainda não inicializada.\n", output) == EOF) return -1;
-    } else {
-        if (visual_map(output, &current->current.state, columns) != 0) return -1;
-        query_statistics stats = {0};
-        if (session_query_stats(&current->current, &stats) != MODEL_OK ||
-            text_print_stats(output, &stats) != 0) return -1;
-        if (fputs("Blocos (j/k para percorrer):\n", output) == EOF) return -1;
-        size_t visible = rows > 22 ? rows - 22 : 1;
-        size_t end = current->current.state.block_count;
-        if (list_offset > end) list_offset = end;
-        for (size_t i = list_offset; i < end && i - list_offset < visible; ++i) {
-            model_block block = current->current.state.blocks[i];
-            if (block.id == 0) {
-                if (fprintf(output, "  livre @%zu +%zuB\n", block.start, block.size) < 0)
-                    return -1;
-            } else if (fprintf(output, "  \033[38;5;%umid=%" PRIu64 "\033[0m @%zu +%zuB\n",
-                               (unsigned)(33u + block.id % 180u), block.id,
-                               block.start, block.size) < 0) return -1;
-        }
-        if (end - list_offset > visible && fputs("  ↓ mais blocos\n", output) == EOF)
-            return -1;
+        if (visual_line(output, "Memória ainda não inicializada.", columns) != 0) return -1;
+        return visual_event_summary(output, result, &current->current, columns);
     }
-    return visual_event(output, player_current_result(current), &current->current);
+    if (visual_map(output, &current->current.state, columns) != 0) return -1;
+    query_statistics stats = {0};
+    if (session_query_stats(&current->current, &stats) != MODEL_OK) return -1;
+    int compact = rows < 20;
+    if (compact) {
+        count = snprintf(line, sizeof(line), "Ocupado: %zu bytes | Livre: %zu bytes",
+                         stats.occupied, stats.free);
+        if (count < 0 || (size_t)count >= sizeof(line) ||
+            visual_line(output, line, columns) != 0) return -1;
+        count = columns >= 70
+            ? snprintf(line, sizeof(line), "Buracos: %zu | Maior buraco livre: %zu bytes | Uso efetivo: %.2f%%",
+                       stats.hole_count, stats.largest_hole, stats.usage_percent)
+            : snprintf(line, sizeof(line), "Buracos: %zu | Maior buraco livre: %zu bytes",
+                       stats.hole_count, stats.largest_hole);
+        if (count < 0 || (size_t)count >= sizeof(line) ||
+            visual_line(output, line, columns) != 0) return -1;
+        if (columns < 70) {
+            count = snprintf(line, sizeof(line), "Uso efetivo: %.2f%%", stats.usage_percent);
+            if (count < 0 || (size_t)count >= sizeof(line) ||
+                visual_line(output, line, columns) != 0) return -1;
+        }
+    } else if (text_print_stats(output, &stats) != 0) return -1;
+
+    /* Reserva linhas para aviso e controles; lista e eventos compartilham o restante. */
+    size_t reserved = columns >= 70 ? 4 : 3;
+    size_t base = compact ? (columns >= 70 ? 10 : 11) : 14;
+    size_t available = rows - reserved - base;
+    size_t list_visible = available > 1 ? (available > 3 ? 2 : 1) : available;
+    size_t blocks = current->current.state.block_count;
+    if (list_offset >= blocks) list_offset = blocks - 1;
+    size_t list_end = list_offset + list_visible;
+    if (list_end > blocks) list_end = blocks;
+    count = snprintf(line, sizeof(line), "Blocos j/k: %zu-%zu de %zu",
+                     list_offset + 1, list_end, blocks);
+    if (count < 0 || (size_t)count >= sizeof(line) ||
+        visual_line(output, line, columns) != 0) return -1;
+    for (size_t i = list_offset; i < list_end; ++i) {
+        model_block block = current->current.state.blocks[i];
+        if (block.id == 0) {
+            count = snprintf(line, sizeof(line), "  livre @%zu +%zuB", block.start, block.size);
+        } else {
+            count = snprintf(line, sizeof(line), "  id=%" PRIu64 " @%zu +%zuB",
+                             block.id, block.start, block.size);
+        }
+        if (count < 0 || (size_t)count >= sizeof(line) ||
+            visual_line_color(output, line, columns, block.id) != 0) return -1;
+    }
+    if (visual_event_summary(output, result, &current->current, columns) != 0) return -1;
+    size_t events = visual_event_count(result);
+    if (event_offset >= events) event_offset = events == 0 ? 0 : events - 1;
+    size_t event_visible = available - list_visible;
+    size_t event_end = event_offset + event_visible;
+    if (event_end > events) event_end = events;
+    for (size_t i = event_offset; i < event_end; ++i) {
+        count = snprintf(line, sizeof(line), "Evento %zu/%zu (u/d):", i + 1, events);
+        if (count < 0 || (size_t)count >= sizeof(line)) return -1;
+        if (fputs(line, output) == EOF || fputc(' ', output) == EOF ||
+            visual_event_detail(output, result, i, columns - strlen(line) - 1) != 0) return -1;
+    }
+    return 0;
 }
 
 int visual_parse_interval(const char *text, double *seconds)
@@ -244,6 +352,29 @@ static void visual_navigation_notice(player_navigation_result result,
     }
 }
 
+static int visual_footer(FILE *output, size_t columns, size_t rows,
+                         const char *notice, int playing)
+{
+    if (columns < 40 || rows < 16) {
+        return visual_line(output, "q sair; amplie o terminal", columns) != 0 ||
+               fputs("> ", output) == EOF ? -1 : 0;
+    }
+    char status[320];
+    int count = snprintf(status, sizeof(status), "%s%s", notice,
+                         playing ? " Reproduzindo" : "");
+    if (count < 0 || (size_t)count >= sizeof(status) ||
+        visual_line(output, status, columns) != 0) return -1;
+    if (columns >= 70) {
+        if (visual_line(output, "Controles: n avançar | b voltar | r reiniciar | p TEMPO reproduzir",
+                        columns) != 0 ||
+            visual_line(output, "s pausar | o ARQUIVO abrir | j/k blocos | u/d eventos | q sair",
+                        columns) != 0) return -1;
+    } else if (visual_line(output, "Controles: n/b/r/p/s/o/j/k/u/d/q", columns) != 0) {
+        return -1;
+    }
+    return fputs("> ", output) == EOF ? -1 : 0;
+}
+
 int visual_run(const char *initial_path, page_mode mode)
 {
     if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
@@ -265,6 +396,7 @@ int visual_run(const char *initial_path, page_mode mode)
     char *line = NULL;
     size_t line_capacity = 0;
     size_t list_offset = 0;
+    size_t event_offset = 0;
     double interval = 0;
     long double deadline = 0;
     int playing = 0;
@@ -274,11 +406,8 @@ int visual_run(const char *initial_path, page_mode mode)
         size_t columns = 0, rows = 0;
         if (visual_size(&columns, &rows) != 0 ||
             fputs("\033[2J\033[H", stdout) == EOF ||
-            visual_render(stdout, &current, columns, rows, list_offset) != 0 ||
-            fprintf(stdout, "%s%s\n", playing ? "Reproduzindo. " : "",
-                    notice) < 0 ||
-            fputs("Controles: n avançar | b voltar | r reiniciar | p INTERVALO reproduzir | s pausar\n"
-                  "          o [ARQUIVO] abrir | j/k lista | q sair\n> ", stdout) == EOF ||
+            visual_render(stdout, &current, columns, rows, list_offset, event_offset) != 0 ||
+            visual_footer(stdout, columns, rows, notice, playing) != 0 ||
             fflush(stdout) == EOF) {
             status = 1;
             break;
@@ -310,6 +439,8 @@ int visual_run(const char *initial_path, page_mode mode)
         if (ready == 0) {
             player_navigation_result result = player_advance(&current);
             visual_navigation_notice(result, notice, sizeof(notice));
+            event_offset = 0;
+            list_offset = 0;
             if (result.status != PLAYER_OK || current.step_index == current.script.count) {
                 playing = 0;
             } else {
@@ -336,6 +467,7 @@ int visual_run(const char *initial_path, page_mode mode)
                                                                player_restart(&current);
             visual_navigation_notice(result, notice, sizeof(notice));
             list_offset = 0;
+            event_offset = 0;
         } else if (strcmp(cursor, "s") == 0) {
             playing = 0;
             snprintf(notice, sizeof(notice), "Reprodução pausada");
@@ -360,12 +492,18 @@ int visual_run(const char *initial_path, page_mode mode)
                 snprintf(notice, sizeof(notice), "Seleção de roteiro cancelada");
             } else if (visual_load_file(&current, path, notice, sizeof(notice)) == 0) {
                 list_offset = 0;
+                event_offset = 0;
             }
         } else if (strcmp(cursor, "j") == 0) {
             if (model_is_initialized(&current.current.state) &&
                 list_offset + 1 < current.current.state.block_count) ++list_offset;
         } else if (strcmp(cursor, "k") == 0) {
             if (list_offset != 0) --list_offset;
+        } else if (strcmp(cursor, "d") == 0) {
+            size_t events = visual_event_count(player_current_result(&current));
+            if (event_offset < events && events - event_offset > 1) ++event_offset;
+        } else if (strcmp(cursor, "u") == 0) {
+            if (event_offset != 0) --event_offset;
         } else {
             snprintf(notice, sizeof(notice), "Comando de controle desconhecido");
         }

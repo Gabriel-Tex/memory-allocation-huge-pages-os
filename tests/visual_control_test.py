@@ -42,9 +42,13 @@ def main():
         first = Path(directory) / "first.cmd"
         second = Path(directory) / "second.cmd"
         bad = Path(directory) / "bad.cmd"
+        dense = Path(directory) / "dense.cmd"
         first.write_text("init 8\nalloc 4 first\nalloc 4 first\n", encoding="utf-8")
         second.write_text("init 12\n", encoding="utf-8")
         bad.write_text("init 8\nalloc 1 nope\n", encoding="utf-8")
+        dense.write_text("init 100\n" + "alloc 1 first\n" * 20 +
+                         "".join(f"freeid {id}\n" for id in range(2, 20, 2)) +
+                         "defrag end\n", encoding="utf-8")
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
         process = subprocess.Popen([binary, "visual", str(first)], stdin=slave,
@@ -94,6 +98,30 @@ def main():
             wait_text(master, "Roteiro carregado: 1 passos")
             send(master, "n")
             wait_text(master, "Passo 1 de 1")
+            send(master, "q")
+            assert process.wait(timeout=5) == 0
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            os.close(master)
+
+        master, slave = pty.openpty()
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+        process = subprocess.Popen([binary, "visual", str(dense)], stdin=slave,
+                                   stdout=slave, stderr=slave, close_fds=True)
+        os.close(slave)
+        try:
+            wait_text(master, "Passo 0 de 31")
+            send(master, "p 0.01")
+            wait_text(master, "Passo 31 de 31", timeout=10)
+            for index in range(5, 11):
+                send(master, "d")
+                wait_text(master, f"Evento {index}/10 (u/d)")
+            send(master, "b")
+            wait_text(master, "Passo 30 de 31")
+            send(master, "n")
+            wait_text(master, "Evento 1/10 (u/d)")
             send(master, "q")
             assert process.wait(timeout=5) == 0
         finally:

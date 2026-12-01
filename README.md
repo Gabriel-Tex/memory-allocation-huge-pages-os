@@ -80,13 +80,15 @@ make clean
 
 No terminal visual, digite `n` para avançar, `b` para voltar, `r` para reiniciar,
 `p 0,5` para reproduzir a cada meio segundo, `s` para pausar, `o caminho.cmd`
-para abrir outro roteiro, `j`/`k` para percorrer a lista e `q` para sair.
+para abrir outro roteiro, `j`/`k` para percorrer a lista de blocos, `u`/`d`
+para percorrer os eventos do passo e `q` para sair.
 Confirme cada controle com Enter. `o` sem caminho cancela a seleção.
 
-Na versão atual, blocos menores que a escala de uma coluna podem não aparecer
-na faixa gráfica; consulte a lista com `j`/`k`. Passos com muitos movimentos
-podem ultrapassar a altura do terminal. Essas limitações e a verificação da
-apresentação com HugeTLB estão acompanhadas em `docs/user-stories.md`.
+No mapa, `*` marca uma coluna que contém mais de um intervalo lógico, como
+um bloco estreito entre buracos. A lista informa ID, endereço e tamanho de
+cada bloco. O quadro indica a faixa visível de blocos e numera os eventos;
+use os controles de navegação para ver os restantes. A verificação da
+apresentação com HugeTLB está acompanhada em `docs/user-stories.md`.
 
 `CC`, `CPPFLAGS`, `CFLAGS`, `LDFLAGS` e `LDLIBS` podem ser ajustados na chamada
 do Make. O alvo `test` verifica a entrada mínima e exercita `init`, as quatro

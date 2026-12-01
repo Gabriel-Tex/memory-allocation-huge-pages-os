@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13 e US-15 a US-19 e US-21 concluídas nos critérios já verificados; US-20 está implementada, mas a legibilidade completa do mapa e dos quadros densos está pendente. US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-26 a US-28 foram planejadas nesta revisão. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. US-27 e US-28 seguem planejadas. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -298,7 +298,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero ver todos os blocos e a mudança do passo atual, para entender seleção de buracos, liberação e compactação.
 
-**Pré-requisitos:** US-19. **Estado:** implementada; exemplos básicos verificados, mas o aceite de legibilidade para blocos estreitos e quadros densos depende da US-26. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-19. **Estado:** concluída após a US-26. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Desenhar mapa proporcional com escala, cores/IDs e lista navegável. 2. Mostrar comando, passo e métricas. 3. Destacar eventos do resultado estruturado.
 
@@ -388,7 +388,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário da simulação visual, quero localizar cada bloco e seus endereços mesmo quando ele é menor que uma coluna do mapa, e consultar os controles e as mudanças de passos extensos sem perder o contexto.
 
-**Pré-requisitos:** US-20 e US-21. **Estado:** planejada. A revisão em `docs/verification.md` reproduziu os dois defeitos.
+**Pré-requisitos:** US-20 e US-21. **Estado:** concluída. A revisão e os testes após a correção estão em `docs/verification.md`.
 
 **Passos:** 1. Revisar a representação proporcional e a escala para indicar intervalos ocupados estreitos, sem representar um buraco como ocupado ou vice-versa. 2. Dar navegação ou paginação explícita aos detalhes de blocos e eventos. 3. Limitar o quadro à altura útil do terminal e testar redimensionamento.
 
