@@ -157,3 +157,14 @@ intervalo além do tamanho lógico. A suíte passou com C17, `-Wall -Wextra
 -Wpedantic -Werror`, AddressSanitizer e UndefinedBehaviorSanitizer
 (`ASAN_OPTIONS=detect_leaks=0`). O teste de compactação em HugeTLB está
 preparado, mas não executou a rota de sucesso porque `HugePages_Total: 0`.
+
+## US-15
+
+`make build/command_test && ./build/command_test` passou com C17 e
+`-Wall -Wextra -Wpedantic`. O teste cobre os sete comandos, as quatro políticas
+e as três opções de compactação; sinais e extremos de `int64_t`; quantidade de
+argumentos; número decimal malformado ou fora da faixa; nomes desconhecidos;
+linhas em branco e comentários. Um roteiro válido conserva as linhas dos
+comandos após filtrar comentários; um erro sintático na linha 4 descarta todo
+o roteiro, inclusive comandos anteriores. Um byte NUL no arquivo é rejeitado
+na linha correspondente.

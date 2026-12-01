@@ -14,6 +14,7 @@ PAGE_FAULT_TEST_BIN := build/page_region_fault_test
 SESSION_TEST_BIN := build/session_test
 SESSION_FAULT_TEST_BIN := build/session_fault_test
 COMPACTION_TEST_BIN := build/compaction_test
+COMMAND_TEST_BIN := build/command_test
 SOURCES := $(wildcard src/*.c src/app/*.c src/core/*.c src/platform/*.c src/presentation/*.c)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 DEPS := $(OBJECTS:.o=.d)
@@ -66,6 +67,10 @@ $(COMPACTION_TEST_BIN): tests/compaction_test.c src/core/model.c src/core/alloca
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
+$(COMMAND_TEST_BIN): tests/command_test.c src/app/command.c
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
 build/model_fault.o: src/core/model.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -Dmalloc=model_test_malloc -c -o $@ $<
@@ -85,7 +90,7 @@ build/compaction_fault.o: src/core/compaction.c
 $(FAILURE_TEST_BIN): tests/model_failure_test.c build/model_fault.o build/allocation_fault.o build/release_fault.o build/compaction_fault.o
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN)
+test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(PAGE_TEST_BIN) $(PAGE_FAULT_TEST_BIN) $(SESSION_TEST_BIN) $(SESSION_FAULT_TEST_BIN) $(COMPACTION_TEST_BIN) $(COMMAND_TEST_BIN)
 	@./$(BIN) --help >/dev/null
 	@./$(TEST_BIN)
 	@./$(FAILURE_TEST_BIN)
@@ -96,6 +101,7 @@ test: all $(TEST_BIN) $(FAILURE_TEST_BIN) $(NEXT_TEST_BIN) $(QUERY_TEST_BIN) $(P
 	@./$(SESSION_TEST_BIN)
 	@./$(SESSION_FAULT_TEST_BIN)
 	@./$(COMPACTION_TEST_BIN)
+	@./$(COMMAND_TEST_BIN)
 
 clean:
 	rm -rf build

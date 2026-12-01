@@ -1,6 +1,6 @@
 # Arquitetura planejada — simulador de alocação de memória em C
 
-**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB e a sessão com movimentação dos dados ativos estão implementados; sucesso do HugeTLB ainda depende de pool externo. Interfaces e medições seguem planejadas. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação incremental. A base C17, o núcleo lógico com `defrag end/init/opt`, os mapeamentos normal e HugeTLB, a sessão com movimentação dos dados ativos e o parser de comandos e roteiros estão implementados; sucesso do HugeTLB ainda depende de pool externo. Despacho textual, apresentação e medições seguem planejados. A estrutura abaixo descreve arquivos previstos e implementados; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 
@@ -95,8 +95,8 @@ Os caminhos abaixo formam a estrutura alvo. Já existem `Makefile`, `.gitignore`
 | `src/platform/page_region.c` | Encapsular `mmap`, `madvise`, `munmap`, preparo e `memmove` nos dois modos; inspeção planejada. |
 | `src/platform/clock.h` | Declarar leitura de tempo monotônico e diferença de duração. |
 | `src/platform/clock.c` | Encapsular `clock_gettime` e tratamento de erro. |
-| `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe. |
-| `src/app/command.c` | Analisar linha e roteiro inteiro na sintaxe compartilhada. |
+| `src/app/command.h` | Declarar comando analisado, origem e erro de sintaxe; implementado. |
+| `src/app/command.c` | Analisar linha e validar roteiro inteiro antes da execução; implementado. |
 | `src/app/session.h` | Expor `init`, alocação, liberação, compactação e leitura ativa com modo fixo; despacho de comandos planejado. |
 | `src/app/session.c` | Coordenar candidato lógico, dados físicos e publicação, inclusive movimentos da compactação; implementado para operações do núcleo atual. |
 | `src/app/player.h` | Expor carregamento, avanço, volta, reinício e estado do reprodutor. |

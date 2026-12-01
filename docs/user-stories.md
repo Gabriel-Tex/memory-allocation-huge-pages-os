@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-07 e US-11 a US-13 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-07, US-11 a US-13 e US-15 concluídas; US-14 implementada e verificada no modo normal, com verificação de sucesso em HugeTLB pendente; US-08 a US-10 implementadas nos módulos, com seleção pela CLI e verificação de HugeTLB com pool ainda pendentes; as demais histórias permanecem planejadas. Ainda não há medição neste repositório. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -226,7 +226,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero escrever comandos na sintaxe conhecida do simulador Python, para reutilizar roteiros e exemplos.
 
-**Pré-requisitos:** US-03–US-07 e US-11–US-13 para os tipos de comando. **Estado:** planejada.
+**Pré-requisitos:** US-03–US-07 e US-11–US-13 para os tipos de comando. **Estado:** concluída. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Analisar os sete comandos e seus argumentos. 2. Ignorar linhas vazias e comentários. 3. Validar um arquivo inteiro antes de entregá-lo à execução.
 

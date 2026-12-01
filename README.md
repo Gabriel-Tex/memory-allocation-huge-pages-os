@@ -7,8 +7,9 @@ no núcleo em `src/core/`.
 `session_compact` move os bytes ativos na região mapeada e publica o novo estado.
 Os testes diretos da sessão conferem conteúdo após as três opções, inclusive
 quando origem e destino se sobrepõem.
-O executável ainda oferece apenas `--help`; os comandos interativos pertencem
-às histórias de CLI posteriores.
+O parser aceita os sete comandos do enunciado e valida roteiros inteiros antes
+da execução. O executável ainda oferece apenas `--help`; o despacho e a
+interface textual pertencem às histórias seguintes.
 
 As regiões de dados normal e HugeTLB estão disponíveis em
 `src/platform/page_region.[ch]`. Ambas usam `mmap` e limitam acessos ao tamanho

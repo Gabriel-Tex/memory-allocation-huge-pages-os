@@ -14,7 +14,17 @@ Um bloco com ID zero é livre. `model_init` prepara a lista nova antes de
 substituir a anterior; `model_copy` permite cópia independente para restauração.
 `model_validate` confere cobertura, continuidade, IDs e ausência de buracos
 adjacentes. A API recebe tamanho `int64_t`; a validação textual de números fora
-dessa faixa ficará no parser da US-15.
+dessa faixa é feita no parser da US-15.
+
+## US-15 — Comandos e roteiros
+
+O parser transforma os sete comandos em valores tipados, sem consultar ou
+modificar a sessão. Aceita inteiros decimais com sinal e só rejeita como
+sintaxe os valores malformados ou fora de `int64_t`; tamanho, ID e endereço
+inválidos dentro da faixa seguem para as regras do núcleo. Linhas vazias ou
+iniciadas por `#` são ignoradas. O carregador lê o arquivo por inteiro com
+`getline`, conserva números de linha e só entrega a lista se todas as linhas
+forem válidas. O chamador libera a origem textual de cada comando e a lista.
 
 ## US-03 — First Fit
 
