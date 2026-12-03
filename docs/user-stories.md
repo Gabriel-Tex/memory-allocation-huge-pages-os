@@ -1,6 +1,6 @@
 # Histórias de usuário — simulador de alocação de memória em C
 
-**Estado do backlog:** US-01 a US-08, US-11 a US-13, US-15 a US-21 e US-26 a US-27 concluídas nos critérios verificados; US-09, US-10, US-14 e US-22 a US-25 aguardam verificação de sucesso em HugeTLB. A US-28 tem roteiro e teste preparados, mas seu aceite depende de pool HugeTLB e apresentação conjunta. A medição normal da US-23 e a conferência da entrega da US-25 estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
+**Estado do backlog:** US-01 a US-27 concluídas nos critérios verificados. A US-28 teve ensaio técnico completo com HugeTLB real e com o primeiro trabalho executado separadamente; resta a apresentação conjunta pela equipe. A medição dos dois modos e as verificações estão registradas em `docs/verification.md`. A numeração indica uma ordem recomendada de implementação; épicos com pré-requisitos satisfeitos podem avançar em paralelo.
 
 ## Objetivo, fontes e regras de conclusão
 
@@ -138,7 +138,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero executar o mesmo simulador com HugeTLB explícito, para medir o efeito das páginas grandes.
 
-**Pré-requisitos:** US-08 para a interface comum de região. **Estado:** implementada; verificação de sucesso pendente por falta de páginas reservadas. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-08 para a interface comum de região. **Estado:** concluída; sucesso real e diagnóstico de indisponibilidade verificados. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Mapear com `MAP_HUGETLB` e seleção de 2 MiB. 2. Tratar reserva, permissão e falta de suporte. 3. Materializar e liberar a região.
 
@@ -152,7 +152,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero que blocos ativos tenham bytes reais na região mapeada, para que o uso de Huge Pages não seja apenas uma etiqueta sobre metadados.
 
-**Pré-requisitos:** US-03, US-04, US-08 e US-09. **Estado:** implementada; equivalência física entre modos pendente por falta de páginas HugeTLB. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-03, US-04, US-08 e US-09. **Estado:** concluída; equivalência de dados entre modos verificada. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Integrar a região à sessão. 2. Inicializar cada novo bloco com padrão determinístico de ID e deslocamento. 3. Confirmar o estado lógico somente após a preparação física bem-sucedida.
 
@@ -210,7 +210,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como usuário, quero que a compactação mova os dados dos blocos ativos junto com seus metadados, para que o simulador paginado continue consistente.
 
-**Pré-requisitos:** US-10–US-13. **Estado:** implementada e verificada no modo normal; verificação de sucesso em HugeTLB aguarda pool externo. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-10–US-13. **Estado:** concluída; compactação e dados verificados nos dois modos. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Preparar layout e movimentos antes da escrita. 2. Mover prefixo à esquerda e sufixo à direita em ordem segura. 3. Conferir dados após cada opção.
 
@@ -328,7 +328,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero comprovar o tipo de página da região medida, para não apresentar uma comparação incorreta.
 
-**Pré-requisitos:** US-08 e US-09. **Estado:** implementada; confirmação real HugeTLB depende de pool externo. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-08 e US-09. **Estado:** concluída; páginas reais de 4 KiB e 2 MiB observadas. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Localizar o mapeamento do simulador em `/proc/self/smaps`. 2. Verificar tamanho de página e indicadores `ht`/`nh`. 3. Distinguir indisponibilidade de resultado válido.
 
@@ -342,7 +342,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero executar o mesmo teste nas duas versões e ver seus tempos, para apresentar uma comparação verificável.
 
-**Pré-requisitos:** US-10, US-16 e US-22. **Estado:** implementada; sucesso e equivalência HugeTLB pendentes de pool externo. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-10, US-16 e US-22. **Estado:** concluída; tempos, página observada e dados equivalentes registrados. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Inicializar e alocar um bloco de 212 MiB em cada modo. 2. Fora da medição, materializar páginas e verificar mapeamentos. 3. Medir três repetições padrão da carga de 5.000 passagens com escrita a cada 4 KiB e alternar a ordem dos modos.
 
@@ -358,7 +358,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero roteiros de referência executáveis, para demonstrar que o simulador segue os exemplos e distingue os algoritmos.
 
-**Pré-requisitos:** US-18 e US-21. **Estado:** implementada; equivalência HugeTLB pendente de pool disponível. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-18 e US-21. **Estado:** concluída; os sete roteiros foram equivalentes nos dois modos. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Criar roteiros de 64 B, Next Fit, compactação e comparação. 2. Executá-los por CLI e visualização. 3. Conferir estados e resultados contra os exemplos oficiais.
 
@@ -372,7 +372,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como estudante, quero entregar código, testes e instruções suficientes, para compilar, executar e explicar o trabalho na apresentação.
 
-**Pré-requisitos:** US-01–US-24. **Estado:** implementada e verificada em cópia limpa no modo normal; aceite integral pendente das histórias que exigem sucesso HugeTLB. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-01–US-24. **Estado:** concluída; cópia limpa verificada no modo normal e rota HugeTLB real verificada no ensaio. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Executar a suíte e os roteiros em ambiente Linux. 2. Registrar resultados e limitações reais. 3. Atualizar README, arquitetura, decisões, backlog e verificação.
 
@@ -416,7 +416,7 @@ Uma história só muda de **planejada** para **concluída** quando seus critéri
 
 **Descrição:** Como equipe, queremos apresentar o teste normal e HugeTLB junto com o primeiro trabalho, com tempos reais, código disponível e uma explicação fiel do resultado observado.
 
-**Pré-requisitos:** US-09, US-10, US-14, US-22 a US-27 e disponibilidade externa de páginas HugeTLB. **Estado:** preparação implementada; aceite pendente de ambiente com pool HugeTLB e apresentação conjunta. Evidência em `docs/verification.md`.
+**Pré-requisitos:** US-09, US-10, US-14, US-22 a US-27 e disponibilidade externa de páginas HugeTLB. **Estado:** ensaio técnico concluído com pool real e primeiro trabalho executado separadamente; apresentação conjunta pela equipe pendente. Evidência em `docs/verification.md`.
 
 **Passos:** 1. Preparar externamente um ambiente com pelo menos 106 páginas HugeTLB de 2 MiB livres para a carga atual. 2. Executar os roteiros e o benchmark em ambos os modos, registrando páginas observadas, integridade, tempos individuais e mediana. 3. Ensaiar a execução conjunta com o primeiro trabalho e manter o código acessível para explicação.
 

@@ -1,6 +1,6 @@
 # Arquitetura — simulador de alocação de memória em C
 
-**Estado:** implementação em C17 com núcleo lógico, mapeamentos normal e HugeTLB, sessão, CLI, roteiros, terminal visual, inspeção das páginas e medição. A rota de sucesso HugeTLB depende de pool externo; a execução neste ambiente verificou somente o diagnóstico de indisponibilidade. O mapa e a paginação visual foram corrigidos na US-26; a verificação por quadros completos estabilizou o teste de redimensionamento na US-27. A estrutura abaixo descreve os arquivos existentes; o andamento está em [user-stories.md](user-stories.md).
+**Estado:** implementação em C17 com núcleo lógico, mapeamentos normal e HugeTLB, sessão, CLI, roteiros, terminal visual, inspeção das páginas e medição. A rota HugeTLB foi verificada em 03/12/2026 após reserva externa de 106 páginas de 2 MiB, com roteiros e dados equivalentes e tempos dos dois modos registrados em [verification.md](verification.md). O mapa e a paginação visual foram corrigidos na US-26; a verificação por quadros completos estabilizou o teste de redimensionamento na US-27. A estrutura abaixo descreve os arquivos existentes; o andamento está em [user-stories.md](user-stories.md).
 
 ## 1. Fontes, objetivo e limites
 

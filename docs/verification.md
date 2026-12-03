@@ -1,6 +1,32 @@
 # Verificação
 
-## US-28 — Preparação executada; aceite externo pendente
+## US-28 — Ensaio com HugeTLB real em 03/12/2026
+
+Após a reserva externa, o pool de 2 MiB informou `Total: 106`, `Free: 106`
+e `Rsvd: 0`. A primeira execução de `./scripts/presentation.sh` encontrou uma
+expectativa incorreta em `tests/session_test.c`: após alocações em `@0` e
+`@10`, o ponteiro Next Fit está em `@18`; ao liberar o primeiro bloco, a
+alocação seguinte começa no buraco `@18`, como determina o núcleo, e não em
+`@0`. A expectativa foi corrigida sem alterar o algoritmo.
+
+Na segunda execução, `./scripts/presentation.sh` terminou com status zero.
+`make test` confirmou a equivalência de histórico, compactação e dados ativos
+nos dois modos; os sete roteiros tiveram saídas idênticas. Em Linux
+7.0.0-42-generic, Intel Core i5-7200U, a carga de 212 MiB fez 5.000
+passagens com passo de 4 KiB e 271.360.000 escritas por repetição. `smaps`
+observou páginas normais de 4 KiB com `nh` e HugeTLB de 2 MiB com `ht`.
+Os tempos normais foram 4,542872522 s, 4,654793976 s e 4,514130642 s
+(mediana 4,542872522 s). Os tempos HugeTLB foram 3,028759521 s,
+3,072936770 s e 3,062171299 s (mediana 3,062171299 s). Ambos os modos
+produziram FNV-1a `172339bc00c22325`; nesta carga, HugeTLB foi 32,59%
+mais rápido.
+
+O primeiro trabalho foi extraído em `/tmp`, compilado com `make` e executado
+separadamente com `./build/service 1 10000`: terminou com um cliente criado,
+concluído e satisfeito, status zero. O ensaio técnico dos dois trabalhos foi
+concluído; a apresentação à turma/professor ainda depende da equipe.
+
+## US-28 — Preparação anterior sem pool
 
 `make test` passou após a inclusão do teste condicional de histórico normal
 e HugeTLB. Como `HugePages_Total: 0`, `HugePages_Free: 0`,

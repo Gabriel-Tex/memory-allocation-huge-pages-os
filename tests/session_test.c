@@ -200,7 +200,7 @@ static void test_huge_session_when_available(void)
             allocation = allocate_checked(both[i], 8, SESSION_FIRST, 2, 10);
             allocation_result_dispose(&allocation);
             assert(session_release_by_id(both[i], 1).status == MODEL_OK);
-            allocation = allocate_checked(both[i], 6, SESSION_NEXT, 3, 0);
+            allocation = allocate_checked(both[i], 6, SESSION_NEXT, 3, 18);
             allocation_result_dispose(&allocation);
             check_block_bytes(both[i], 2, 8);
             check_block_bytes(both[i], 3, 6);

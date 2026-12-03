@@ -2,6 +2,13 @@
 
 ## US-28 — Verificação da apresentação
 
+O ensaio com pool real revelou uma expectativa errada no teste de sessão:
+Next Fit começa no buraco após o ponteiro `@18`, antes de voltar ao buraco
+liberado em `@0`. Corrigir a expectativa permitiu verificar a rota HugeTLB
+sem modificar a regra do simulador. A execução de 03/12/2026 confirmou
+páginas de 2 MiB, equivalência de dados e medição completa; tempos e ambiente
+estão em `docs/verification.md`.
+
 `scripts/presentation.sh` consulta o pool específico de 2 MiB em `sysfs` e
 interrompe a demonstração quando ele não tem 106 páginas livres após
 descontar páginas já reservadas. Com o
